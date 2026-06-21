@@ -1,0 +1,32 @@
+{
+  "name": "huaicos_lima_este_medallion_pipeline",
+  "description": "Runs Bronze, Silver, Gold, model notebooks and final readiness validation for the huaicos project.",
+  "tasks": [
+    {
+      "task_key": "run_all_notebooks",
+      "notebook_task": {
+        "notebook_path": "/Workspace/PROJECT_PATH/Codigo/00_Production/NB00_run_all_pipeline",
+        "base_parameters": {
+          "catalog": "workspace",
+          "schema": "huaicos_peru",
+          "notebook_root": "/Workspace/PROJECT_PATH/Codigo",
+          "continue_on_error": "false",
+          "timeout_seconds": "0"
+        }
+      }
+    },
+    {
+      "task_key": "final_model_readiness",
+      "depends_on": [
+        {"task_key": "run_all_notebooks"}
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/PROJECT_PATH/Codigo/00_Production/NB12_final_model_readiness_validation",
+        "base_parameters": {
+          "catalog": "workspace",
+          "schema": "huaicos_peru"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+celda_id,susceptibilidad_espacial,alerta_temporal,riesgo_final,prob_espacial,prob_temporal,accion
+Celda_Chosica_01,Muy Alta,Muy Alta,Muy Alto,0.85,0.75,Alerta Roja: Orden de evacuación inmediata de quebradas activas.
+Celda_Ate_02,Media,Media,Medio,0.25,0.2,Alerta Verde: Comunicación de prevención a comunidades y limpieza de cauces.
+Celda_Chaclacayo_03,Muy Alta,Baja,Alto,0.65,0.1,Alerta Amarilla: Alistamiento de centros de operaciones de emergencia.
+Celda_SJL_04,Alta,Muy Alta,Muy Alto,0.45,0.8,Alerta Roja: Orden de evacuación inmediata de quebradas activas.

@@ -1,0 +1,10 @@
+{
+  "scale_pos_weight": 12,
+  "max_depth": 5,
+  "learning_rate": 0.08,
+  "n_estimators": 100,
+  "subsample": 0.85,
+  "colsample_bytree": 0.8,
+  "min_child_weight": 4,
+  "eval_metric": "aucpr"
+}

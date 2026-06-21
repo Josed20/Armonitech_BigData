@@ -1,0 +1,12 @@
+{
+  "project": "Sistema de Predicci\u00f3n de Huaicos en Lima Este",
+  "version": "1.0",
+  "date": "2026-06-17",
+  "status": "Validated (No Leakage)",
+  "xgboost": {
+    "path": "modelos/xgboost_susceptibilidad/model.json"
+  },
+  "bilstm": {
+    "path": "modelos/bilstm_alerta_temprana/model.h5"
+  }
+}

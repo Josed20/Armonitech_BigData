@@ -1,0 +1,10 @@
+Feature
+precip_instantanea
+precip_3h
+precip_6h
+precip_24h
+precip_72h
+temp_2m
+hum_2m
+soil_moisture
+ndvi_promedio

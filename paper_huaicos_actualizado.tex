@@ -1,0 +1,574 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+%% ── Idioma y codificación ────────────────────────────────────
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{amssymb}
+
+%% ── Quitamos elementos ACM que no aplican a un trabajo académico ──
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+%% ── Información de la "conferencia" (universidad/curso) ──────
+\acmConference[Big Data Analytics 2026-1]%
+  {Universidad ESAN -- Big Data Analytics}%
+  {Mayo, 2026}{Lima, Perú}
+\acmYear{2026}
+\copyrightyear{2026}
+
+%% ── Hipervínculos ────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!60!black
+}
+
+\begin{document}
+
+%% ============================================================
+%%  TÍTULO Y AUTORES
+%% ============================================================
+\title{Sistema de Predicción de Huaicos en Zonas Críticas del Perú mediante Big Data, Stream Processing y Machine Learning}
+
+\author{Nilmar Angel Arones Chuchon}
+\affiliation{%
+  \institution{Universidad ESAN, Facultad de Ingeniería}
+  \city{Lima}
+  \country{Perú}
+  \postcode{22200136}
+}
+\email{22200136@ue.edu.pe}
+
+\author{Lucero Solange Ayala Mauricio}
+\affiliation{%
+  \institution{Universidad ESAN, Facultad de Ingeniería}
+  \city{Lima}
+  \country{Perú}
+  \postcode{22200171}
+}
+\email{22200171@ue.edu.pe}
+
+\author{Jose Domingo Cabrera Ticlla}
+\affiliation{%
+  \institution{Universidad ESAN, Facultad de Ingeniería}
+  \city{Lima}
+  \country{Perú}
+  \postcode{22200150}
+}
+\email{22200150@ue.edu.pe}
+
+\author{Piero Jesus Calderon Mendez}
+\affiliation{%
+  \institution{Universidad ESAN, Facultad de Ingeniería}
+  \city{Lima}
+  \country{Perú}
+  \postcode{22200285}
+}
+\email{22200285@ue.edu.pe}
+
+\author{Ana Luzmila Cusi Apomayta}
+\affiliation{%
+  \institution{Universidad ESAN, Facultad de Ingeniería}
+  \city{Lima}
+  \country{Perú}
+  \postcode{22200284}
+}
+\email{22200284@ue.edu.pe}
+
+%% ============================================================
+%%  ABSTRACT
+%% ============================================================
+\begin{abstract}
+Los huaicos constituyen una de las amenazas naturales más devastadoras del Perú, particularmente durante la temporada de lluvias en la sierra y la costa central. Eventos como El Niño Costero de 2017 evidenciaron la urgencia de sistemas de alerta temprana capaces de procesar volúmenes masivos y heterogéneos de datos en tiempo casi real. Este trabajo presenta el diseño y la implementación inicial de un sistema distribuido de predicción de huaicos basado en una arquitectura medallion (Bronze-Silver-Gold) sobre Databricks Free Edition con Volumes de Unity Catalog, ingesta híbrida y procesamiento Spark. El sistema integra siete fuentes heterogéneas operativas al cierre de la Fase~1: precipitación satelital (NASA GPM IMERG), reanálisis ERA5 (Open-Meteo), eventos históricos del SINPAD-INDECI, mapas de geología y fallas (INGEMMET), modelo digital de elevación, índice de vegetación MODIS NDVI y sensores en tiempo real del IGP-CENDEHUA. Se proponen dos modelos predictivos para fases posteriores: un mapa estático de susceptibilidad (XGBoost) y un sistema de alerta temprana cada 30 minutos (XGBoost / LSTM). La revisión de seis trabajos relevantes toma como referencia sistemas comparables de procesamiento distribuido, analítica satelital a gran escala, \textit{stream processing} y alerta temprana. Este informe incluye la implementación verificable de la capa Bronze, con tabla de auditoría centralizada y siete tablas Delta queryables.
+\end{abstract}
+
+%% ============================================================
+%%  CCS CONCEPTS
+%% ============================================================
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10002951.10003227.10003241</concept_id>
+       <concept_desc>Information systems~Data analytics</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10002951.10003227.10003351</concept_id>
+       <concept_desc>Information systems~Data streams</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10010147.10010257</concept_id>
+       <concept_desc>Computing methodologies~Machine learning</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Data analytics}
+\ccsdesc[500]{Information systems~Data streams}
+\ccsdesc[300]{Computing methodologies~Machine learning}
+
+\keywords{Huaicos, Big Data, Apache Spark, Delta Lake, Databricks, Machine Learning, XGBoost, Alerta temprana, Perú}
+
+\maketitle
+
+%% ============================================================
+\section{Introducción}
+%% ============================================================
+
+Los huaicos, también conocidos como flujos de detritos, constituyen una de las amenazas naturales más devastadoras del Perú. Eventos como El Niño Costero de 2017 evidenciaron la alta vulnerabilidad de Lima Este ante la activación repentina de quebradas como Huaycoloro y Río Seco, así como la vulnerabilidad de zonas urbanas como Chosica, dejando a la población con escaso tiempo para evacuar y provocando significativas pérdidas humanas y materiales. La combinación de pendientes pronunciadas, suelos inestables, cobertura vegetal reducida e intensas precipitaciones convierte a diversas zonas del territorio nacional en regiones altamente susceptibles a este tipo de desastres.
+
+El Centro Nacional de Estimación, Prevención y Reducción del Riesgo de Desastres (CENEPRED) ha identificado y mapeado 1\,992 zonas críticas distribuidas a lo largo del país donde existe alta probabilidad de ocurrencia de huaicos, deslizamientos e inundaciones. Sin embargo, pese a la creciente disponibilidad de datos meteorológicos, satelitales, geológicos e hidrológicos, los sistemas operativos de alerta temprana en el Perú continúan apoyándose en monitoreo manual o en umbrales aislados de precipitación. El paradigma de \textit{Big Data} ofrece la posibilidad de integrar fuentes heterogéneas en una arquitectura distribuida capaz de procesar, en tiempo casi real, múltiples variables asociadas a eventos de remoción en masa.
+
+La propuesta del grupo consiste en diseñar un sistema escalable que integre: (a) datos satelitales de precipitación (NASA GPM IMERG cada 30 minutos) e índices de vegetación (MODIS NDVI cada 16 días); (b) datos meteorológicos observados (SENAMHI) y reanalizados (Open-Meteo ERA5); (c) datos geoespaciales del terreno (DEM a 30 m, mapa geológico, fallas y red hídrica de OpenStreetMap); (d) datos de zonas críticas de CENEPRED; (e) historial de eventos reales del SINPAD-INDECI desde 2003 (variable objetivo); y (f) sensores en tiempo real de las quebradas de Lima monitoreadas por el IGP-CENDEHUA. La integración de estas nueve fuentes heterogéneas exige una arquitectura tecnológica que pueda manejar formatos disímiles (CSV, JSON, HDF5, GeoTIFF, GeoJSON, Shapefile y XLSX) y velocidades de actualización que van desde una vez al año hasta cada 15 o 30 minutos.
+
+Este informe presenta dos contribuciones principales: (1) un \textbf{estado del arte} basado en seis artículos científicos que abordan la integración de datos heterogéneos, analítica satelital a gran escala, procesamiento distribuido y modelos de aprendizaje automático para predicción de amenazas naturales; y (2) una \textbf{propuesta metodológica acompañada de una implementación verificable de la Fase~1} basada en arquitectura medallion (Bronze-Silver-Gold) sobre Databricks Free Edition con Volumes de Unity Catalog, procesamiento distribuido en Apache Spark y una estrategia de modelado predictivo basada en XGBoost y LSTM.
+
+%% ============================================================
+\section{Estado del Arte}
+%% ============================================================
+
+Se presentan seis artículos seleccionados de revistas y conferencias indexadas (IEEE JSTARS, MDPI \textit{Sensors}, MDPI \textit{ISPRS IJGI}, Elsevier \textit{MethodsX} y proceedings ACM), publicados entre 2020 y 2025. Los trabajos abordan los tres componentes principales del proyecto: integración de datos heterogéneos, procesamiento distribuido o de \textit{streams} en tiempo real y modelos de aprendizaje automático aplicados a datos ambientales, geoespaciales o satelitales.
+
+\subsection{Khattach et al. (2025) -- Arquitectura End-to-End IoT con Kafka y Spark}
+
+\textbf{Título:} End-to-End Architecture for Real-Time IoT Analytics and Predictive Maintenance Using Stream Processing and ML Pipelines~\cite{khattach2025}.
+
+\noindent\textbf{Problema:} Diseñar una arquitectura escalable y de baja latencia que procese, en tiempo real, datos de sensores IoT distribuidos para mantenimiento predictivo, integrando ingesta, ETL y \textit{pipelines} de \textit{machine learning} con monitoreo continuo.
+
+\noindent\textbf{Base de datos:} Datos de sensores IoT (CPU, memoria, temperatura, batería) generados por dispositivos distribuidos; almacenamiento en InfluxDB como base de datos de series de tiempo.
+
+\noindent\textbf{Técnicas:} Apache Kafka (\textit{message broker} distribuido), Apache Spark Structured Streaming (procesamiento por \textit{micro-batches}), InfluxDB (almacenamiento), MLflow (gestión de ciclo de vida ML), Grafana + Prometheus (monitoreo).
+
+\noindent\textbf{Metodología:} Arquitectura en cuatro capas: (1) adquisición IoT, (2) ETL en \textit{streaming}, (3) \textit{pipeline} ML con SVM, LSTM, Bi-LSTM, XGBoost y modelos híbridos CNN-LSTM, (4) monitoreo y optimización. Validación sobre HPC MARWAN.
+
+\noindent\textbf{Resultados:} Latencia \textit{end-to-end} consistente entre 50--70~ms; \textit{throughput} estabilizado en 0.85 registros/s; latencia de procesamiento Spark de 1.15--1.21~s. Spark identificado como cuello de botella principal.
+
+\subsection{Lunga et al. (2020) -- Apache Spark para Inferencia Satelital a Gran Escala}
+
+\textbf{Título:} Apache Spark Accelerated Deep Learning Inference for Large Scale Satellite Image Analytics~\cite{lunga2020}.
+
+\noindent\textbf{Problema:} Ejecutar inferencia de \textit{deep learning} sobre imágenes satelitales masivas, donde una sola escena puede alcanzar decenas de gigabytes y los flujos de procesamiento serial resultan inviables para productos geoespaciales de escala regional o nacional.
+
+\noindent\textbf{Base de datos:} Imágenes satelitales de alta resolución de DigitalGlobe WorldView-2 y WorldView-3, con resolución aproximada de 0.3--0.7~m. El caso de estudio se enfoca en segmentación semántica para detección de huellas de edificaciones sobre regiones de entrenamiento y prueba en África, Puerto Rico, Nuevo México y otros territorios.
+
+\noindent\textbf{Técnicas:} Apache Spark, RDDs para distribución de imágenes satelitales, PyTorch/TensorFlow, modelos CNN para segmentación semántica (U-Net, SegNet, ResNet50-FCN y DeepLab), clústeres NVIDIA DGX con GPUs y un mecanismo de asignación de GPU mediante \textit{ticketing}.
+
+\noindent\textbf{Metodología:} Los autores proponen RESFlow, un flujo de procesamiento que particiona imágenes en espacios homogéneos según características semánticas y espectrales. Cada partición se procesa de forma paralela y se asigna a modelos especializados de una galería de modelos. Spark coordina la distribución de tareas, mientras las GPUs ejecutan la inferencia profunda sobre los mosaicos de imagen.
+
+\noindent\textbf{Resultados:} El sistema procesó 14~TB de imágenes satelitales para Nuevo México usando un clúster Spark de dos nodos NVIDIA DGX2 con 28 GPUs. El flujo alcanzó un rendimiento de 5.245~km$^2$/s, equivalente a 453\,168~km$^2$/día, reduciendo una carga de trabajo estimada en 28 días a 21 horas. El trabajo demuestra que Apache Spark puede coordinar inferencia geoespacial masiva cuando se combina con aceleración GPU y particionamiento adecuado.
+
+\subsection{Wang et al. (2025) -- Flink + APSO para Datos Multifuente de Deslizamientos}
+
+\textbf{Título:} Integration of Multi-Source Landslide Disaster Data Based on Flink Framework and APSO Load Balancing Task Scheduling~\cite{wang2025}.
+
+\noindent\textbf{Problema:} Integrar de manera eficiente datos heterogéneos de monitoreo de huaicos y deslizamientos provenientes de sensores, satélites y registros oficiales, resolviendo el desbalance de carga en clusters distribuidos durante el procesamiento.
+
+\noindent\textbf{Base de datos:} 6.3~TB de datos sobre eventos de deslizamiento en la cuenca alta del Río Amarillo (China) entre 2000 y 2023: rocas (112), flujos de detritos (86), deslizamientos por lluvia (49) y por sismo (32).
+
+\noindent\textbf{Técnicas:} Apache Flink (procesamiento distribuido), Apache Kafka (cola de mensajes), HDFS, MongoDB, PostgreSQL/PostGIS, LSTM para predicción de carga, APSO (\textit{Adaptive Particle Swarm Optimization}) con pesos de inercia decrecientes.
+
+\noindent\textbf{Metodología:} (1) Clasificación de datos en estructurados/no estructurados; (2) tratamiento de anomalías por interpolación spline cúbica y mínimos cuadrados; (3) ingesta unificada en Kafka; (4) predicción de carga con LSTM; (5) programación de tareas con APSO.
+
+\noindent\textbf{Resultados:} Reducción del 4.7\% en tiempo medio de ejecución y mejora del 5.4\% en \textit{throughput} promedio frente al \textit{scheduler} por defecto de Flink. Calidad de datos integrados $>$~90\% en completitud, exactitud, consistencia y oportunidad. LSTM con MAE = 2.024 vs.\ BP con MAE = 2.612.
+
+\subsection{Jiang et al. (2024) -- Sistema de Alerta Temprana en Shenzhen}
+
+\textbf{Título:} The Research on Geohazard Monitoring and Early Warning System Based on Geological Big Data~\cite{jiang2024}.
+
+\noindent\textbf{Problema:} Construir un sistema integrado para monitoreo y alerta temprana de geoamenazas (deslizamientos, colapsos) en Shenzhen, ciudad costera con monzones y tifones que afectan a una población densamente urbanizada.
+
+\noindent\textbf{Base de datos:} Series temporales de sensores de nivel de agua, inclinación, humedad del suelo y desplazamiento instalados \textit{in situ}; datos meteorológicos obtenidos por \textit{web crawling}.
+
+\noindent\textbf{Técnicas:} IoT con sensores conectados vía 4G/Wi-Fi, \textit{web scraping} con Python (requests + BeautifulSoup), SpringBoot, Vue3, Redis para cache, MySQL, modelos de umbral con cache de tres niveles para inferencia en tiempo real.
+
+\noindent\textbf{Metodología:} Arquitectura de cuatro capas: (1) nodos sensores, (2) nodos relevo, (3) subsistema de monitoreo, (4) subsistema de alerta temprana con disparo asíncrono vía \textit{message push}, jerarquía de cache y cómputo paralelo.
+
+\noindent\textbf{Resultados:} Sistema operativo en Shenzhen emitió 8 alertas en periodo de prueba; 6 fueron eventos validados, alcanzando una efectividad superior al 70\%. Datos recolectados de manera estable y continua.
+
+\subsection{Akanbi y Masinde (2020) -- Middleware de Streaming para Datos Ambientales}
+
+\textbf{Título:} A Distributed Stream Processing Middleware Framework for Real-Time Analysis of Heterogeneous Data on Big Data Platform: Case of Environmental Monitoring~\cite{akanbi2020}.
+
+\noindent\textbf{Problema:} Diseñar un \textit{middleware} distribuido capaz de integrar y analizar en tiempo real datos ambientales heterogéneos provenientes de sistemas \textit{legacy} generalmente incompatibles con plataformas \textit{big data} modernas.
+
+\noindent\textbf{Base de datos:} Datos meteorológicos históricos del proyecto TAHMO y de la estación automatizada UKZN en formatos CSV, JSON y AVRO.
+
+\noindent\textbf{Técnicas:} Apache Kafka + plataforma Confluent, \textit{Source} y \textit{Sink Connectors}, KSQL, \textit{Schema Registry}, modelo EDI (\textit{Effective Drought Index}) operativo.
+
+\noindent\textbf{Metodología:} Framework ESTemd en cinco capas: (1) ingestión, (2) \textit{data broker source}, (3) motor de procesamiento, (4) \textit{data broker sink}, (5) \textit{event hub}. Implementación del EDI mediante 17 \textit{topics} de Kafka y consultas KSQL persistentes.
+
+\noindent\textbf{Resultados:} Latencia de \textit{request} mediana de 502~ms en Broker~1 y bajo 70~ms en Broker~0; respuesta de envío de 3~ms; sistema clasifica sequía con valor EDI = 0.85. Validación exitosa del paradigma \textit{stream-first} sobre ETL clásico.
+
+\subsection{Sreepathy et al. (2023) -- Data Lake para Predicción de Inundaciones}
+
+\textbf{Título:} Design an efficient data driven decision support system to predict flooding by analysing heterogeneous and multiple data sources using Data Lake~\cite{sreepathy2023}.
+
+\noindent\textbf{Problema:} Diseñar un sistema de soporte a decisiones para predicción de inundaciones que pueda ingerir, almacenar y analizar fuentes heterogéneas de datos crudos en su formato original, evitando los \textit{data silos} de los \textit{data warehouses} tradicionales.
+
+\noindent\textbf{Base de datos:} Lluvia histórica de Karnataka 2006--2016, nivel de embalse, nivel de drenaje subterráneo, cobertura vegetal y alertas de tsunami.
+
+\noindent\textbf{Técnicas:} Arquitectura de \textit{Data Lake} con tres zonas (\textit{raw}, \textit{process}, \textit{access}); estadística descriptiva e inferencial; regresión logística binaria; Docker; Flask REST API.
+
+\noindent\textbf{Metodología:} (1) Ingesta de datos heterogéneos al \textit{raw zone}; (2) extracción de \textit{features} y fusión en el \textit{process zone}; (3) análisis de correlaciones; (4) prueba de hipótesis con regresión logística; (5) empaquetado del modelo y despliegue web.
+
+\noindent\textbf{Resultados:} Correlación lluvia--embalse $r=0.954$ ($p<0.001$); lluvia--agua subterránea $r=0.959$ ($p<0.001$). Regresión logística con \textit{Deviance R-Sq} = 98.92\% y \textit{Area bajo ROC} = 1.0000.
+
+\subsection{Análisis Comparativo}
+
+La Tabla~\ref{tab:sintesis} resume los seis trabajos. Apache Kafka aparece como columna vertebral en varios sistemas de ingesta y \textit{streaming}, mientras que Apache Spark y Apache Flink son utilizados para procesamiento distribuido. El trabajo de Lunga et al.~\cite{lunga2020} resulta especialmente relevante para este proyecto porque demuestra la viabilidad de ejecutar analítica satelital de gran escala con Apache Spark, particionamiento espacial e inferencia profunda acelerada por GPU.
+
+\begin{table}[h]
+\centering
+\caption{Síntesis comparativa del estado del arte}
+\label{tab:sintesis}
+\small
+\begin{tabular}{p{2.0cm}p{2.3cm}p{2.5cm}}
+\toprule
+\textbf{Trabajo} & \textbf{Arquitectura} & \textbf{Métrica clave} \\
+\midrule
+Khattach (2025) & Kafka+Spark+InfluxDB & Latencia 60 ms \\
+Lunga (2020) & Spark+GPU+CNN & 28 días $\rightarrow$ 21 h \\
+Wang (2025) & Flink+Kafka+APSO & Throughput +5.4\% \\
+Jiang (2024) & SpringBoot+IoT & 70\% efectividad \\
+Akanbi (2020) & Kafka Confluent & Latencia 70 ms \\
+Sreepathy (2023) & Data Lake+Flask & ROC AUC = 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Variables predictivas más relevantes.} La pendiente del DEM, la lluvia acumulada en ventanas de 3h/24h, el nivel hidrológico, la humedad del suelo, el NDVI y la recurrencia histórica de eventos figuran consistentemente como variables de alta relevancia. Además, la literatura de analítica satelital a gran escala confirma que las capas raster y productos de observación terrestre requieren procesamiento distribuido cuando se trabaja con extensiones territoriales amplias.
+
+\noindent\textbf{Vacíos identificados.} Ningún estudio integra simultáneamente las nueve fuentes heterogéneas que el proyecto contempla. Existe escasez de trabajos en contextos andinos peruanos. La integración de datos del CENDEHUA del IGP no ha sido documentada en literatura indexada accesible.
+
+\noindent\textbf{Diferenciación del proyecto.} (1) Heterogeneidad fuente (siete fuentes operativas en JSON, HDF5, GeoTIFF, GeoJSON, XLSX y SHP); (2) Arquitectura medallion completa Bronze$\rightarrow$Silver$\rightarrow$Gold con primer avance verificable; (3) Doble modelo (susceptibilidad estática + alerta cada 30 min); (4) Foco en zonas CENEPRED de Lima Este; (5) \textit{Stack} 100\% gratuito (Databricks Free Edition con Volumes de Unity Catalog).
+
+%% ============================================================
+%%  PROPUESTA METODOLÓGICA
+%% ============================================================
+\section{Propuesta Metodológica}
+
+La metodología adopta el marco \textbf{CRISP-DM} adaptado a una arquitectura de \textit{Big Data} en cinco fases incrementales: (1) extracción a capa Bronze, (2) infraestructura de procesamiento, (3) procesamiento Bronze$\rightarrow$Silver$\rightarrow$Gold, (4) modelado predictivo y (5) despliegue. Al cierre de este informe, la \textbf{Fase~1 ha sido implementada} sobre Databricks Free Edition con Volumes de Unity Catalog; las Fases~2 a~5 se presentan como propuesta justificada.
+
+El riesgo de huaico se modela como una función multivariable que combina factores dinámicos, como la precipitación reciente y el nivel de quebrada, con factores estáticos del territorio, como pendiente, cobertura vegetal, distancia a drenajes, distancia a fallas y recurrencia histórica de eventos. Esta separación permite actualizar las variables dinámicas en ventanas de tiempo cortas, mientras que las variables geoespaciales permanentes se calculan una vez y se reutilizan en las capas Silver y Gold.
+
+\begin{equation}
+\begin{split}
+R_h(z,t) = f\big( & P_{3h}, P_{24h}, P_{72h},\, S, D_f,\\
+& D_{drenaje}, \mathrm{NDVI},\, N_q(t),\, H_z \big)
+\end{split}
+\label{eq:riesgo}
+\end{equation}
+
+\noindent donde $P_{kh}$ es la lluvia acumulada en $k$ horas, $S$ la pendiente derivada del DEM, $D_f$ la distancia a la falla geológica más cercana, $D_{drenaje}$ la distancia a la quebrada más cercana, NDVI el índice de vegetación, $N_q(t)$ el nivel del fluido en la quebrada (CENDEHUA) e $H_z$ el número de eventos históricos en la zona según SINPAD.
+
+\subsection{Fuentes de Datos}
+
+La Tabla~\ref{tab:fuentes} resume las fuentes seleccionadas con su formato y estado de implementación al cierre de la Fase~1. Siete de las nueve fuentes están operativas en la capa Bronze; SENAMHI y CENEPRED quedan diferidas a la Fase~2 por restricciones de acceso al portal de descarga.
+
+\begin{table}[h]
+\centering
+\caption{Fuentes de datos y estado de ingesta al cierre de Fase~1}
+\label{tab:fuentes}
+\small
+\begin{tabular}{p{1.6cm}p{2.4cm}p{1.4cm}p{0.8cm}}
+\toprule
+\textbf{Resp.} & \textbf{Fuente} & \textbf{Formato} & \textbf{Fase 1} \\
+\midrule
+Arones    & Open-Meteo ERA5    & JSON      & \checkmark \\
+Arones    & SENAMHI            & CSV       & --- \\
+Ayala     & INDECI SINPAD      & XLSX/SHP  & \checkmark \\
+Ayala     & CENEPRED           & SHP       & --- \\
+Cabrera   & DEM NASA/SRTM      & GeoTIFF   & \checkmark \\
+Cabrera   & Geología y fallas  & GeoJSON   & \checkmark \\
+Cabrera   & OpenStreetMap      & GeoJSON/SHP & \checkmark \\
+Calderón  & IGP CENDEHUA       & JSON      & \checkmark \\
+Cusi      & NASA GPM IMERG     & HDF5      & \checkmark \\
+Cusi      & NASA MODIS NDVI    & GeoTIFF   & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Arquitectura del Sistema}
+
+La arquitectura propuesta sigue el patrón \textit{medallion} Bronze$\rightarrow$Silver$\rightarrow$Gold, implementado sobre Databricks Free Edition y Volumes de Unity Catalog. Esta decisión permite almacenar los datos crudos en su formato original, procesarlos con Apache Spark y construir posteriormente tablas Delta limpias y optimizadas para análisis geoespacial y entrenamiento de modelos de Machine Learning.
+
+La capa \textbf{Bronze} conserva las fuentes originales sin pérdida de información: archivos GeoTIFF para los modelos digitales de elevación, GeoJSON o Shapefile para capas vectoriales, JSON para APIs climáticas y XLSX para registros históricos del SINPAD-INDECI. La capa \textbf{Silver} normalizará estructuras, nombres de columnas, sistemas de coordenadas y tipos de datos, además de derivar variables geoespaciales como pendiente, distancia a drenajes, distancia a fallas y frecuencia histórica de eventos. Finalmente, la capa \textbf{Gold} integrará las variables finales por zona crítica y ventana temporal, generando la tabla de \textit{features} que será usada por los modelos predictivos.
+
+Para la componente geoespacial, el flujo se centra en cuatro operaciones: (1) lectura de DEMs con \texttt{rasterio}; (2) conversión de píxeles válidos a DataFrames Spark con coordenadas y elevación; (3) lectura de redes hídricas y capas geológicas como datos vectoriales; y (4) construcción de variables espaciales derivadas. Este diseño es necesario porque Spark no lee GeoTIFF de forma nativa, por lo que los rasters se procesan inicialmente en el \textit{driver} y luego se convierten en DataFrames distribuidos.
+
+La Figura~\ref{fig:arquitectura-geoespacial} resume el flujo propuesto para la parte geoespacial del sistema.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{img/arquitecturageoespacial.png}
+\caption{Arquitectura geoespacial Bronze--Silver--Gold para la predicción de huaicos.}
+\label{fig:arquitectura-geoespacial}
+\end{figure}
+
+La Tabla~\ref{tab:capas} resume las capas tecnológicas con el estado de implementación al cierre de la Fase~1.
+
+\begin{table}[h]
+\centering
+\caption{Capas tecnológicas y estado de implementación}
+\label{tab:capas}
+\small
+\begin{tabular}{p{0.4cm}p{2.4cm}p{3.6cm}p{0.5cm}}
+\toprule
+\textbf{C.} & \textbf{Tecnología} & \textbf{Función} & \textbf{F1} \\
+\midrule
+1 & Python + requests & Ingesta batch & \checkmark \\
+2 & Apache Kafka (Docker) & Streaming planificado & --- \\
+3 & Databricks Volumes & Bronze (sustituye S3) & \checkmark \\
+4 & PySpark + Delta & Spark Job 1 (B$\rightarrow$S) & --- \\
+5 & Delta Lake Silver & Datos limpios particionados & --- \\
+6 & PySpark + Sedona & Spark Job 2 (S$\rightarrow$G) & --- \\
+7 & Delta Lake Gold & Features ML & --- \\
+8 & MLflow + XGBoost/LSTM & Entrenamiento y registro & --- \\
+9 & Databricks Dashboards & Alertas LEVE/MOD/ALTO & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Módulo A: Ingesta de Fuentes Geoespaciales (Implementado)}
+
+La ingesta geoespacial cubre tres fuentes con desafíos técnicos diferenciados, todas resueltas mediante código Python ejecutado dentro de notebooks Databricks que escriben directamente al Volume de Bronze.
+
+\textbf{Modelo Digital de Elevación.} Dos DEMs complementarios (SRTMGL1 y NASADEM, ambos a 30~m de resolución) se cargaron al Volume de Databricks. Un \textit{notebook} de Spark abre cada GeoTIFF con la librería \texttt{rasterio}, extrae metadatos (bounds, CRS, resolución, elevación mínima/máxima/promedio), calcula pendiente con \texttt{numpy.gradient} y transforma píxeles válidos en DataFrames Spark. Este procedimiento permite crear \texttt{df\_dem\_nasa}, \texttt{df\_dem\_srtm} y \texttt{df\_dem\_total} mediante \texttt{unionByName}.
+
+\textbf{OpenStreetMap.} La red hídrica de Chosica se trabaja como GeoJSON/FeatureCollection. Spark lee el archivo con \texttt{spark.read.option("multiline","true").json(...)} y luego explota la columna \texttt{features} para construir un DataFrame limpio con \texttt{feature\_type}, \texttt{geometry\_type}, \texttt{coordinates} y \texttt{properties}. Esta capa permitirá calcular $D_{drenaje}$, es decir, la distancia a cauces, quebradas o drenajes.
+
+\textbf{Geología y fallas.} Las capas de geología y fallas se consideran fuentes vectoriales para caracterizar la susceptibilidad del terreno. En fases posteriores se integrarán con Apache Sedona para operaciones espaciales como intersección, contención y distancia a la falla geológica más cercana.
+
+\subsection{Módulo B: Patrones de Diseño y Auditoría}
+
+La capa Bronze se diseñó con tres patrones recurrentes que serán heredados por las capas Silver y Gold.
+
+\textbf{Idempotencia por fuente.} Cada celda de ingesta verifica el estado actual antes de descargar o procesar. Open-Meteo verifica si el archivo JSON por (zona, año) ya existe; GPM IMERG salta granules ya descargados con peso superior a 1~MB; SINPAD utiliza \texttt{mode("overwrite")} sobre la tabla Delta. Una re-ejecución completa del notebook no genera duplicación de datos ni descargas redundantes.
+
+\textbf{Auditoría centralizada.} La tabla \texttt{ingestion\_log} en Delta registra cada ejecución de cada fuente con \texttt{run\_id}, timestamps de inicio/fin, duración, archivos generados, filas escritas, bytes en disco, ruta destino, mensaje de detalle y usuario. Esta tabla constituye la evidencia primaria de observabilidad del pipeline y permite consultas analíticas sobre el comportamiento histórico de la ingesta.
+
+\textbf{Reconstrucción Bronze tabular.} Para fuentes basadas en archivos, la celda de ingesta opera en dos fases: (1) descarga incremental al Volume; (2) reconstrucción completa de la tabla Delta a partir de \textit{todos} los archivos en disco con \texttt{mode("overwrite")}. Si una corrida se interrumpe, la siguiente recupera el estado correcto sin riesgo de filas duplicadas o tablas parciales.
+
+\subsection{Plan: Spark Job 1 -- Bronze a Silver}
+
+El Spark Job~1, propuesto para la Fase~3, ejecutará cinco transformaciones en paralelo sobre Apache Spark dentro de Databricks:
+\begin{itemize}
+  \item \textbf{JOIN espacial INDECI--CENEPRED:} cada evento del SINPAD se asociará a la zona crítica que lo contiene mediante \texttt{ST\_Within} de Apache~Sedona.
+  \item \textbf{NetCDF/HDF a tabla:} los archivos GPM IMERG se procesarán con \texttt{xarray}~+~\texttt{pyspark} para generar un DataFrame con \texttt{(lat, lon, timestamp, precipitation\_mm)}.
+  \item \textbf{Shapefile a tabla:} CENEPRED, INGEMMET y OSM se convertirán a DataFrames de Spark mediante \texttt{Sedona}~+~\texttt{geopandas}.
+  \item \textbf{Pendiente del DEM:} \texttt{rasterio}~+~\texttt{numpy} computarán la pendiente celda por celda sobre los GeoTIFF.
+  \item \textbf{Lluvia acumulada 3h y 24h:} las \textit{window functions} de Spark calcularán las sumas móviles de precipitación.
+\end{itemize}
+
+\subsection{Módulo C: Ingesta de Fuentes de Alta Frecuencia y Satelitales (Implementado)}
+
+Cinco fuentes con desafíos de autenticación, formato binario o streaming fueron resueltas en este módulo.
+
+\textbf{Open-Meteo ERA5 (reanálisis horario).} API pública sin autenticación que expone el reanálisis ERA5 de ECMWF. Se implementó una ingesta multi-punto sobre centros poblados de la cuenca Rímac/Chillón/Lurín, descargando archivos JSON por (zona, año) desde 2010 hasta el presente. El \texttt{end\_date} se limita automáticamente a \texttt{today()}~$-$~7~días para evitar errores derivados de la latencia de ERA5.
+
+\textbf{IGP CENDEHUA (estaciones de monitoreo).} El IGP expone, mediante un endpoint JSON, el estado en tiempo cuasi-real de estaciones de monitoreo de lahares en quebradas críticas de Lima y Arequipa. La celda de ingesta consulta el endpoint y persiste un \textit{snapshot} en la tabla \texttt{bronze\_igp\_estaciones} con clave \texttt{(snapshot\_ts, id\_estacion)}.
+
+\textbf{NASA GPM IMERG (precipitación satelital).} Producto \texttt{GPM\allowbreak\_3IMERGHHL} versión~07 descargado desde GES~DISC. La búsqueda de granules requiere consultar la API CMR de NASA con \textit{bounding box} y rango temporal. La descarga requiere autenticación Earthdata y autorización de la aplicación correspondiente.
+
+\textbf{NASA MODIS MOD13A2 (NDVI).} Producto de índice de vegetación cada 16~días, accedido vía la API \textit{AppEEARS}. El flujo asíncrono requiere enviar un \textit{task} con polígono y rango temporal, hacer \textit{polling} al endpoint de estado y descargar el \textit{bundle} cuando el estado pasa a \texttt{done}.
+
+\textbf{INDECI SINPAD (target del modelo).} El archivo Excel histórico 2003--2020 se carga manualmente al Volume y se procesa con \texttt{pandas.read\_excel}. Los nombres de columna originales contienen espacios, acentos y caracteres especiales incompatibles con Delta, por lo que se normalizan mediante Unicode NFKD y expresiones regulares. Los valores \texttt{NaN}/\texttt{NaT} se reemplazan por \texttt{None} antes de crear el DataFrame Spark.
+
+\subsection{Resultados Preliminares de Fase 1}
+
+La Tabla~\ref{tab:resultados} resume el estado del Bronze al cierre del primer avance: siete de nueve fuentes operativas, totalizando aproximadamente 1.2~GB de archivos crudos y siete tablas Delta queryables.
+
+\begin{table}[h]
+\centering
+\caption{Resumen de la capa Bronze al cierre de Fase~1}
+\label{tab:resultados}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}
+                  >{\raggedright\arraybackslash}p{1.6cm}
+                  >{\raggedright\arraybackslash}p{1.8cm}@{}}
+\toprule
+\textbf{Fuente} & \textbf{Filas} & \textbf{Volumen} \\
+\midrule
+\texttt{bronze\_openmeteo\_horario}     & 1\,145\,664   & 49.22 MB JSON \\
+\texttt{bronze\_igp\_estaciones}        & 15 / snapshot & $<$1 MB JSON \\
+\texttt{bronze\_indeci\_full}           & 96\,528       & 18 MB XLSX \\
+\texttt{bronze\_indeci\_lima\_huaicos}  & 208 (target)  & --- \\
+\texttt{bronze\_ingemmet\_geologia}     & 809           & 38 MB GeoJSON \\
+\texttt{bronze\_ingemmet\_fallas}       & 369           & 1.6 MB GeoJSON \\
+\texttt{bronze\_dem\_metadatos}         & 2 (DEMs)      & 5.7 MB GeoTIFF \\
+GPM IMERG (archivos)                    & 117           & 898 MB HDF5 \\
+MODIS NDVI (archivos)                   & 12            & $<$1 MB GeoTIFF \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La evidencia operacional del pipeline se materializa en tres artefactos verificables: el estado final del \texttt{ingestion\_log} (Tabla~\ref{tab:ingestion-log}), la estructura del Volume Bronze (Tabla~\ref{tab:volume}) y el catálogo de tablas Delta del esquema (Tabla~\ref{tab:catalog}).
+
+\begin{table*}[t]
+\centering
+\caption{Estado final de la ingesta Bronze: última corrida exitosa por fuente registrada en la tabla \texttt{ingestion\_log}. Cada fila documenta una ejecución completa con su duración, número de archivos producidos, filas escritas en Delta y volumen en disco.}
+\label{tab:ingestion-log}
+\small
+\begin{tabular}{lcccrrrl}
+\toprule
+\textbf{Fuente} & \textbf{Estado} & \textbf{Inicio (UTC)} & \textbf{Seg} & \textbf{Archivos} & \textbf{Filas} & \textbf{MB} & \textbf{Detalle} \\
+\midrule
+\texttt{dem}        & OK & 2026-05-10T03:44:58 &   4.4 &   2 &       2 &   5.69 & --- \\
+\texttt{gpm}        & OK & 2026-05-10T03:11:43 &  10.3 & 117 &       0 & 898.46 & desc=2 salt=112 fallos=0 \\
+\texttt{igp}        & OK & 2026-05-10T03:10:29 &   2.6 &   2 &      15 &   0.02 & --- \\
+\texttt{ingemmet}   & OK & 2026-05-10T03:32:25 &  22.3 &   1 &     369 &   1.56 & --- \\
+\texttt{modis}      & OK & 2026-05-10T03:12:09 & 283.0 &  12 &       0 &   0.11 & task\_id=8f3cd709\dots \\
+\texttt{openmeteo}  & OK & 2026-05-10T03:09:21 &  63.8 & 136 & 1\,145\,664 &  49.22 & --- \\
+\texttt{sinpad}     & OK & 2026-05-10T03:31:24 &  38.8 &   1 &     208 &  18.23 & target Lima Este \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[h]
+\centering
+\caption{Estructura del Volume Bronze en \texttt{/Volumes/workspace/huaicos\_peru/bronze/}.}
+\label{tab:volume}
+\small
+\begin{tabular}{p{1.7cm}p{4.6cm}}
+\toprule
+\textbf{Subcarpeta} & \textbf{Contenido} \\
+\midrule
+\texttt{\_logs/}      & Reservado para monitoreo (Fase 2) \\
+\texttt{dem/}         & GeoTIFF SRTMGL1 y NASADEM (30 m) \\
+\texttt{gpm/}         & 117 archivos HDF5 IMERG (898 MB) \\
+\texttt{igp/}         & Snapshots JSON CENDEHUA (15 estaciones) \\
+\texttt{ingemmet/}    & GeoJSON geología (38 MB) y fallas (1.6 MB) \\
+\texttt{modis/}       & 12 GeoTIFF NDVI MOD13A2 (16 días) \\
+\texttt{openmeteo/}   & JSON por (zona, año) desde 2010 \\
+\texttt{sinpad/}      & XLSX INDECI 2003--2020 (18 MB) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Catálogo de tablas Delta del esquema \texttt{workspace.huaicos\_peru} tras la Fase~1.}
+\label{tab:catalog}
+\small
+\begin{tabular}{p{0.3cm}p{3.5cm}p{2.2cm}}
+\toprule
+\textbf{\#} & \textbf{Tabla} & \textbf{Tipo} \\
+\midrule
+1 & \texttt{bronze\_dem\_metadatos}        & MANAGED \\
+2 & \texttt{bronze\_igp\_estaciones}       & MANAGED \\
+3 & \texttt{bronze\_indeci\_full}          & MANAGED \\
+4 & \texttt{bronze\_indeci\_lima\_huaicos} & MANAGED \\
+5 & \texttt{bronze\_ingemmet\_fallas}      & MANAGED \\
+6 & \texttt{bronze\_ingemmet\_geologia}    & MANAGED \\
+7 & \texttt{bronze\_openmeteo\_horario}    & MANAGED \\
+8 & \texttt{ingestion\_log}                & MANAGED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modelos de Machine Learning (Propuesta Fase~4)}
+
+\textbf{Modelo 1 -- Mapa de Susceptibilidad (XGBoost).} Recibe como entrada las \textit{features} permanentes de cada zona crítica (pendiente, distancia a falla, distancia a drenaje, NDVI promedio histórico, tipo de suelo, número de huaicos previos) sin componente temporal. Produce un mapa estático de susceptibilidad zonal con cuatro niveles: Muy~Baja, Baja, Media, Alta. Se entrena una sola vez y se actualiza trimestralmente.
+
+\textbf{Modelo 2 -- Alerta Temprana (XGBoost vs.\ LSTM).} Recibe el vector completo de \textit{features} (terreno + lluvia acumulada en lags de 3h/6h/24h/72h + estado actual de quebrada CENDEHUA + NDVI más reciente) y emite una probabilidad de huaico para cada zona en las próximas 24~horas. Se ejecuta cada 30~minutos cuando llega un nuevo \textit{batch} de GPM. Se compararán dos arquitecturas: XGBoost con \textit{tuning} de hiperparámetros vía Optuna, y una LSTM bidireccional que aproveche dependencias temporales en la lluvia.
+
+\textbf{Estrategia de entrenamiento.} División temporal: 70\% entrenamiento (2003--2020), 15\% validación (2021--2023), 15\% prueba (2024--2026). Validación cruzada por zona geográfica para evitar fuga de información espacial. Balanceo SMOTE dado el desbalance estimado en $\sim$200{:}1. Trazabilidad completa de experimentos con MLflow integrado en Databricks.
+
+\subsection{Métricas de Evaluación}
+
+\textbf{Métricas verificables al cierre de Fase~1.} La capa Bronze permite auditar tres métricas computables directamente sobre la tabla \texttt{ingestion\_log}: tasa de éxito por fuente (objetivo $\geq$~95\%), duración mediana por ejecución y completitud por (fuente, fecha). Estas son las únicas métricas con base empírica al cierre del primer avance.
+
+\textbf{Métricas objetivo para Fase~4 (referencias de literatura).} Para los modelos de clasificación binaria, se priorizará \textit{Recall} sobre la clase huaico $>$~0.80 y F1~macro $>$~0.75, dado que el costo de un falso negativo es mayor que el de una falsa alarma. Para la escalabilidad de procesamiento, Lunga et al.~\cite{lunga2020} demuestran que Spark puede reducir cargas satelitales de escala territorial de semanas a horas mediante particionamiento y aceleración GPU. Para el componente operativo, las arquitecturas Kafka+Spark reportan latencias de decenas de milisegundos~\cite{khattach2025}, y los sistemas de alerta temprana desplegados alcanzan efectividad superior al 70\%~\cite{jiang2024}.
+
+\subsection{Cronograma}
+
+\begin{table}[h]
+\centering
+\caption{Cronograma de fases del proyecto}
+\label{tab:cronograma}
+\small
+\begin{tabular}{p{0.6cm}p{2.6cm}p{1.4cm}p{1.0cm}}
+\toprule
+\textbf{F.} & \textbf{Hito} & \textbf{Sem.} & \textbf{Estado} \\
+\midrule
+1 & Ingesta a Bronze         & 1--3   & \checkmark \\
+2 & Infraestructura completa & 4--5   & en curso \\
+3 & Spark Jobs B$\rightarrow$S$\rightarrow$G & 6--8 & --- \\
+4 & Modelado XGBoost / LSTM  & 9--11  & --- \\
+5 & Despliegue + Informe     & 12--14 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Conclusiones}
+%% ============================================================
+
+Este informe ha presentado el diseño de un sistema distribuido de predicción de huaicos para el contexto peruano, sustentado en la revisión de seis trabajos de la literatura reciente y respaldado por una implementación verificable de la capa Bronze. Las contribuciones del primer avance son tres. Primero, se ha integrado siete fuentes heterogéneas de datos (precipitación satelital, reanálisis meteorológico, eventos históricos, geología, fallas, DEM e índice de vegetación) en una arquitectura medallion sobre Databricks Free Edition con Volumes de Unity Catalog. Segundo, se han resuelto desafíos técnicos no triviales: procesamiento de GeoTIFF con \texttt{rasterio}, normalización de GeoJSON FeatureCollection con Spark, autenticación para fuentes NASA, normalización Unicode de columnas para Delta Lake y patrones de idempotencia para las fuentes. Tercero, se ha materializado una tabla de auditoría (\texttt{ingestion\_log}) que dota al pipeline de observabilidad completa y permite consultas analíticas sobre su comportamiento histórico.
+
+La revisión del estado del arte confirmó la viabilidad técnica del enfoque: trabajos comparables reportan arquitecturas de baja latencia, procesamiento distribuido con Spark o Flink, y analítica satelital de gran escala. En particular, el trabajo de Lunga et al.~\cite{lunga2020} respalda la decisión de usar Apache Spark para procesar imágenes satelitales y datos geoespaciales masivos, al demostrar que una carga de inferencia de 28 días puede reducirse a 21 horas mediante particionamiento, paralelización y aceleración GPU. El siguiente avance del proyecto consiste en ejecutar los \textit{Spark Jobs}~1 y~2 sobre los datos ya disponibles para construir las capas Silver y Gold, y entrenar los dos modelos de Machine Learning. La capa Bronze, con sus siete tablas Delta y aproximadamente 1.2~GB de archivos crudos, constituye la base sólida sobre la cual se construirá el sistema completo.
+
+%% ============================================================
+%%  REFERENCIAS
+%% ============================================================
+\begin{thebibliography}{9}
+
+\bibitem{khattach2025}
+Khattach, O., Moussaoui, O. and Hassine, M. 2025.
+End-to-End Architecture for Real-Time IoT Analytics and Predictive Maintenance Using Stream Processing and ML Pipelines.
+\textit{Sensors}. 25(9): 2945. \url{https://doi.org/10.3390/s25092945}
+
+\bibitem{lunga2020}
+Lunga, D., Gerrand, J., Yang, L., Layton, C. and Stewart, R. 2020.
+Apache Spark Accelerated Deep Learning Inference for Large Scale Satellite Image Analytics.
+\textit{IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing}. 13: 271--283. \url{https://doi.org/10.1109/JSTARS.2019.2959707}
+
+\bibitem{wang2025}
+Wang, Z., Liang, H., Yang, H., Li, M. and Cai, Y. 2025.
+Integration of Multi-Source Landslide Disaster Data Based on Flink Framework and APSO Load Balancing Task Scheduling.
+\textit{ISPRS International Journal of Geo-Information}. 14(1): 12. \url{https://doi.org/10.3390/ijgi14010012}
+
+\bibitem{jiang2024}
+Jiang, Y., Yu, C., Ran, X., Zhang, G. and Jiang, F. 2024.
+The Research on Geohazard Monitoring and Early Warning System Based on Geological Big Data.
+In \textit{Proceedings of DEAI 2024} (Hong Kong, China). ACM, 756--761. \url{https://doi.org/10.1145/3675417.3675544}
+
+\bibitem{akanbi2020}
+Akanbi, A. and Masinde, M. 2020.
+A Distributed Stream Processing Middleware Framework for Real-Time Analysis of Heterogeneous Data on Big Data Platform: Case of Environmental Monitoring.
+\textit{Sensors}. 20(11): 3166. \url{https://doi.org/10.3390/s20113166}
+
+\bibitem{sreepathy2023}
+Sreepathy, H. V., Rao, B. D., Mohan Kumar, J. and Rao, B. D. 2023.
+Design an efficient data driven decision support system to predict flooding by analysing heterogeneous and multiple data sources using Data Lake.
+\textit{MethodsX}. 11: 102262. \url{https://doi.org/10.1016/j.mex.2023.102262}
+
+\bibitem{cenepred2024}
+CENEPRED. 2024.
+\textit{Centro Nacional de Estimación, Prevención y Reducción del Riesgo de Desastres -- Geoservidor MINAM}.
+\url{https://geoservidor.minam.gob.pe/}
+
+\bibitem{indeci2024}
+INDECI. 2024.
+\textit{Sistema Nacional de Información para la Prevención y Atención de Desastres -- SINPAD}.
+\url{https://www.indeci.gob.pe/}
+
+\bibitem{igp2024}
+Instituto Geofísico del Perú. 2024.
+\textit{Centro de Monitoreo de Deslizamientos y Huaicos -- CENDEHUA}.
+\url{https://www.igp.gob.pe/servicios/centro-monitoreo-deslizamientos-huaicos/estaciones}
+
+\end{thebibliography}
+
+\end{document}

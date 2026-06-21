@@ -1,0 +1,1037 @@
+{
+  "generated_at": "2026-06-17T17:46:22",
+  "root": "C:\\Cursos\\BIG DATA ANALYTICS\\ProyectoBigData",
+  "notebooks": [
+    {
+      "path": "Codigo\\01_Bronze\\NB01_bronze_consolidation.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 14,
+      "code_cells": 8,
+      "markdown_cells": 6,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bdbutils\\b",
+            "count": 7
+          },
+          {
+            "pattern": "\\bspark\\b",
+            "count": 10
+          },
+          {
+            "pattern": "%pip",
+            "count": 1
+          }
+        ],
+        "full_table_overwrite": [
+          {
+            "pattern": "\\.mode\\(\\s*[\\\"']overwrite[\\\"']\\s*\\)",
+            "count": 1
+          }
+        ],
+        "pandas_driver_collect": [],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "# NB01 \u2014 Auditor\u00eda y Consolidaci\u00f3n de la Capa Bronze",
+        "## 1. Verificaci\u00f3n de archivos f\u00edsicos en el Volume",
+        "## 2. Verificaci\u00f3n de tablas Delta de ingesta de API",
+        "## 3. Validaci\u00f3n de integridad DEM",
+        "## 4. Consolidaci\u00f3n de Shapefiles SINPAD 2010-2023",
+        "## 5. Resumen final de auditor\u00eda Bronze"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\01_Bronze\\NB02_bronze_quality_checks.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 15,
+      "code_cells": 8,
+      "markdown_cells": 7,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bdbutils\\b",
+            "count": 2
+          },
+          {
+            "pattern": "\\bspark\\b",
+            "count": 14
+          }
+        ],
+        "full_table_overwrite": [],
+        "pandas_driver_collect": [
+          {
+            "pattern": "\\.toPandas\\(\\)",
+            "count": 1
+          }
+        ],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "# NB02 \u2014 Control de Calidad de la Capa Bronze",
+        "## 1. Estado de tablas Bronze",
+        "## 2. Completitud de INDECI (an\u00e1lisis de nulos)",
+        "## 3. Validaci\u00f3n de rangos clim\u00e1ticos ERA5 (Open-Meteo)",
+        "## 4. Deduplicaci\u00f3n de estaciones IGP",
+        "## 5. Validaci\u00f3n geogr\u00e1fica \u2014 Bounding Box Lima Este",
+        "## 6. Reporte final de calidad"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\02_Silver\\NB03_silver_dem_terrain.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 17,
+      "code_cells": 11,
+      "markdown_cells": 6,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bdbutils\\b",
+            "count": 2
+          },
+          {
+            "pattern": "\\bspark\\b",
+            "count": 9
+          }
+        ],
+        "full_table_overwrite": [
+          {
+            "pattern": "\\.mode\\(\\s*[\\\"']overwrite[\\\"']\\s*\\)",
+            "count": 1
+          }
+        ],
+        "pandas_driver_collect": [],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [
+          {
+            "pattern": "placeholder",
+            "count": 4
+          },
+          {
+            "pattern": "if False",
+            "count": 1
+          }
+        ],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "## Fase Silver \u2014 NB-03: Procesamiento de Terreno (DEM)",
+        "### Lectura y reproyecci\u00f3n del DEM",
+        "### C\u00e1lculo de variables topogr\u00e1ficas",
+        "### Conversi\u00f3n a DataFrame Spark",
+        "### Escritura a Delta Lake",
+        "### Validaci\u00f3n"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\02_Silver\\NB04_silver_sinpad_events.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 16,
+      "code_cells": 8,
+      "markdown_cells": 8,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bspark\\b",
+            "count": 5
+          }
+        ],
+        "full_table_overwrite": [
+          {
+            "pattern": "\\.mode\\(\\s*[\\\"']overwrite[\\\"']\\s*\\)",
+            "count": 2
+          }
+        ],
+        "pandas_driver_collect": [
+          {
+            "pattern": "\\.collect\\(\\)",
+            "count": 1
+          }
+        ],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [
+          {
+            "pattern": "if False",
+            "count": 1
+          },
+          {
+            "pattern": "fallback",
+            "count": 1
+          }
+        ],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "## Fase Silver \u2014 NB-04: Eventos Hist\u00f3ricos SINPAD/INDECI (TARGET)",
+        "### Normalizaci\u00f3n del XLSX INDECI",
+        "### Filtrado por tipo de evento",
+        "### Filtrado geogr\u00e1fico \u2014 Lima Este",
+        "### Integraci\u00f3n con SINPAD georeferenciado",
+        "### Deduplicaci\u00f3n y limpieza",
+        "### An\u00e1lisis del target",
+        "### Escritura a Delta Lake"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\02_Silver\\NB05_silver_climate_weather.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 16,
+      "code_cells": 11,
+      "markdown_cells": 5,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bdbutils\\b",
+            "count": 3
+          },
+          {
+            "pattern": "\\bspark\\b",
+            "count": 11
+          },
+          {
+            "pattern": "%pip",
+            "count": 1
+          }
+        ],
+        "full_table_overwrite": [
+          {
+            "pattern": "\\.mode\\(\\s*[\\\"']overwrite[\\\"']\\s*\\)",
+            "count": 3
+          }
+        ],
+        "pandas_driver_collect": [],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [
+          {
+            "pattern": "placeholder",
+            "count": 2
+          },
+          {
+            "pattern": "fallback",
+            "count": 1
+          }
+        ],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "## Fase Silver \u2014 NB-05: Datos Clim\u00e1ticos y Precipitaci\u00f3n",
+        "## Secci\u00f3n A: Open-Meteo ERA5 \u2192 `silver_weather_hourly`",
+        "## Secci\u00f3n B: NASA GPM IMERG \u2192 `silver_gpm_precipitation`",
+        "## Secci\u00f3n C: MODIS NDVI \u2192 `silver_ndvi`",
+        "### Validaci\u00f3n"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\02_Silver\\NB06_silver_geospatial_vectors.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 13,
+      "code_cells": 8,
+      "markdown_cells": 5,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bdbutils\\b",
+            "count": 1
+          },
+          {
+            "pattern": "\\bspark\\b",
+            "count": 12
+          }
+        ],
+        "full_table_overwrite": [
+          {
+            "pattern": "\\.mode\\(\\s*[\\\"']overwrite[\\\"']\\s*\\)",
+            "count": 3
+          }
+        ],
+        "pandas_driver_collect": [],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "## Fase Silver \u2014 NB-06: Capas Vectoriales Geoespaciales",
+        "### Red H\u00eddrica (Waterways)",
+        "### Fallas Geol\u00f3gicas \u2014 INGEMMET",
+        "### Geolog\u00eda \u2014 INGEMMET",
+        "### Resumen de capas vectoriales"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\03_Gold\\NB07_gold_feature_engineering.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 23,
+      "code_cells": 13,
+      "markdown_cells": 10,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bdbutils\\b",
+            "count": 1
+          },
+          {
+            "pattern": "\\bspark\\b",
+            "count": 17
+          },
+          {
+            "pattern": "%pip",
+            "count": 1
+          }
+        ],
+        "full_table_overwrite": [
+          {
+            "pattern": "\\.mode\\(\\s*[\\\"']overwrite[\\\"']\\s*\\)",
+            "count": 2
+          }
+        ],
+        "pandas_driver_collect": [
+          {
+            "pattern": "\\.collect\\(\\)",
+            "count": 1
+          }
+        ],
+        "spatial_cross_join": [
+          {
+            "pattern": "\\.crossJoin\\(",
+            "count": 6
+          }
+        ],
+        "python_udf": [
+          {
+            "pattern": "@F\\.udf",
+            "count": 1
+          },
+          {
+            "pattern": "udf\\(",
+            "count": 5
+          }
+        ],
+        "placeholder_or_fallback": [
+          {
+            "pattern": "fallback",
+            "count": 7
+          }
+        ],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": [
+          {
+            "pattern": "num_eventos_historicos",
+            "count": 5
+          },
+          {
+            "pattern": "recurrencia_anual",
+            "count": 3
+          },
+          {
+            "pattern": "anios_con_evento",
+            "count": 3
+          }
+        ]
+      },
+      "headings": [
+        "## Fase Gold \u2014 NB-07: Feature Engineering para ML",
+        "## Secci\u00f3n A \u2014 Features Est\u00e1ticas por Celda (para XGBoost de Susceptibilidad)",
+        "### A.1 \u2014 Distancia al Cauce m\u00e1s Cercano",
+        "### A.2 \u2014 Distancia a Falla Geol\u00f3gica m\u00e1s Cercana",
+        "### A.3 \u2014 Litolog\u00eda del Terreno",
+        "### A.4 \u2014 NDVI Promedio y Varianza",
+        "### A.5 \u2014 Historial de Eventos",
+        "## Ensamblaje: `gold_features_susceptibility`",
+        "## Secci\u00f3n B \u2014 Features Temporales (para LSTM de Alerta Temprana)",
+        "## Validaci\u00f3n Final"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\03_Gold\\NB08_gold_eda_features.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 20,
+      "code_cells": 11,
+      "markdown_cells": 9,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bspark\\b",
+            "count": 1
+          },
+          {
+            "pattern": "%pip",
+            "count": 1
+          }
+        ],
+        "full_table_overwrite": [],
+        "pandas_driver_collect": [
+          {
+            "pattern": "\\.toPandas\\(\\)",
+            "count": 1
+          }
+        ],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [],
+        "test_threshold_leakage": [],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "## Fase Gold \u2014 NB-08: An\u00e1lisis Exploratorio de Features",
+        "## 1. Distribuci\u00f3n de Features por Clase",
+        "## 2. Matriz de Correlaci\u00f3n (Spearman)",
+        "## 3. Multicolinealidad (VIF)",
+        "## 3B. Pruebas Estad\u00edsticas de Asociaci\u00f3n (ANOVA y Chi-Cuadrado)",
+        "## 4. An\u00e1lisis de Valores Faltantes",
+        "## 5. Feature Importance Preliminar (XGBoost)",
+        "## 6. An\u00e1lisis de Desbalance de Clases",
+        "## 7. Conclusiones del EDA"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\04_Modelos\\NB09_model_xgboost_susceptibility.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 18,
+      "code_cells": 10,
+      "markdown_cells": 8,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bspark\\b",
+            "count": 1
+          },
+          {
+            "pattern": "%pip",
+            "count": 1
+          }
+        ],
+        "full_table_overwrite": [],
+        "pandas_driver_collect": [
+          {
+            "pattern": "\\.toPandas\\(\\)",
+            "count": 1
+          }
+        ],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [
+          {
+            "pattern": "fallback",
+            "count": 1
+          }
+        ],
+        "test_threshold_leakage": [
+          {
+            "pattern": "fbeta_score\\(\\s*y_test",
+            "count": 1
+          }
+        ],
+        "known_target_leakage_features": [
+          {
+            "pattern": "num_eventos_historicos",
+            "count": 1
+          },
+          {
+            "pattern": "recurrencia_anual",
+            "count": 1
+          }
+        ]
+      },
+      "headings": [
+        "## Modelos \u2014 NB-09: XGBoost Mapa de Susceptibilidad",
+        "### Preparaci\u00f3n de datos",
+        "### Spatial Block Cross-Validation",
+        "### B\u00fasqueda de hiperpar\u00e1metros con Optuna",
+        "### Entrenamiento del mejor modelo",
+        "### Calibraci\u00f3n de threshold",
+        "### Interpretabilidad SHAP",
+        "### Resultados en test set"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\04_Modelos\\NB10_model_lstm_early_warning.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 15,
+      "code_cells": 9,
+      "markdown_cells": 6,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bspark\\b",
+            "count": 1
+          },
+          {
+            "pattern": "%pip",
+            "count": 1
+          }
+        ],
+        "full_table_overwrite": [],
+        "pandas_driver_collect": [
+          {
+            "pattern": "\\.toPandas\\(\\)",
+            "count": 1
+          }
+        ],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [],
+        "test_threshold_leakage": [
+          {
+            "pattern": "precision_recall_curve\\(\\s*y_test",
+            "count": 1
+          },
+          {
+            "pattern": "fbeta_score\\(\\s*y_test",
+            "count": 1
+          }
+        ],
+        "known_target_leakage_features": []
+      },
+      "headings": [
+        "## Modelos \u2014 NB-10: LSTM Alerta Temprana",
+        "### Preparaci\u00f3n de secuencias temporales",
+        "### Split temporal",
+        "### Arquitectura del modelo",
+        "### Entrenamiento",
+        "### Evaluaci\u00f3n"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    },
+    {
+      "path": "Codigo\\04_Modelos\\NB11_model_evaluation_comparison.ipynb",
+      "exists": true,
+      "json_ok": true,
+      "cells": 18,
+      "code_cells": 9,
+      "markdown_cells": 9,
+      "patterns": {
+        "databricks_runtime_required": [
+          {
+            "pattern": "\\bspark\\b",
+            "count": 2
+          }
+        ],
+        "full_table_overwrite": [],
+        "pandas_driver_collect": [
+          {
+            "pattern": "\\.toPandas\\(\\)",
+            "count": 2
+          }
+        ],
+        "spatial_cross_join": [],
+        "python_udf": [],
+        "placeholder_or_fallback": [],
+        "test_threshold_leakage": [
+          {
+            "pattern": "precision_recall_curve\\(\\s*y_test",
+            "count": 1
+          },
+          {
+            "pattern": "fbeta_score\\(\\s*y_test",
+            "count": 1
+          }
+        ],
+        "known_target_leakage_features": [
+          {
+            "pattern": "num_eventos_historicos",
+            "count": 1
+          },
+          {
+            "pattern": "recurrencia_anual",
+            "count": 1
+          }
+        ]
+      },
+      "headings": [
+        "## Modelos \u2014 NB-11: Evaluaci\u00f3n y Comparaci\u00f3n Final",
+        "### Carga de modelos y predicciones",
+        "### M\u00e9tricas comparativas",
+        "### Curvas Precision-Recall",
+        "### Matrices de confusi\u00f3n",
+        "### Mapa de susceptibilidad",
+        "### SHAP Feature Importance Summary",
+        "### Predicciones vs eventos reales",
+        "### Conclusiones y recomendaciones"
+      ],
+      "local_execution_status": "blocked_requires_databricks"
+    }
+  ],
+  "data_inventory": {
+    "bbox_lima_este_contract": {
+      "lon_min": -76.85,
+      "lon_max": -76.55,
+      "lat_min": -12.05,
+      "lat_max": -11.75
+    },
+    "dem": [
+      {
+        "path": "Codigo\\DATA-JOSE\\dem_chosica_nasadem_30m.tif",
+        "exists": true,
+        "ok": true,
+        "width": 1620,
+        "height": 1080,
+        "compression": 5,
+        "bits_per_sample": 16,
+        "sample_format": 2,
+        "pixel_scale": [
+          0.0002777777777778147,
+          0.0002777777777778147,
+          0.0
+        ],
+        "bbox": {
+          "lon_min": -76.90013888887533,
+          "lon_max": -76.45013888887527,
+          "lat_min": -12.049861111120812,
+          "lat_max": -11.749861111120772
+        },
+        "approx_pixel_m": {
+          "x": 30.25768774023949,
+          "y": 30.92222222222633
+        },
+        "nodata": "-32768",
+        "inside_contract_bbox": false
+      },
+      {
+        "path": "Codigo\\DATA-JOSE\\dem_chosica_srtmgl1_30m.tif",
+        "exists": true,
+        "ok": true,
+        "width": 1620,
+        "height": 1080,
+        "compression": 5,
+        "bits_per_sample": 16,
+        "sample_format": 2,
+        "pixel_scale": [
+          0.0002777777777778146,
+          0.0002777777777778146,
+          0.0
+        ],
+        "bbox": {
+          "lon_min": -76.90013888887523,
+          "lon_max": -76.45013888887517,
+          "lat_min": -12.049861111120656,
+          "lat_max": -11.749861111120616
+        },
+        "approx_pixel_m": {
+          "x": 30.257687740239497,
+          "y": 30.92222222222632
+        },
+        "nodata": "-32768",
+        "inside_contract_bbox": false
+      }
+    ],
+    "waterways": {
+      "path": "Codigo\\DATA-JOSE\\waterways_chosica.geojson",
+      "exists": true,
+      "ok": true,
+      "type": "FeatureCollection",
+      "feature_count": 376,
+      "geometry_types": {
+        "LineString": 375,
+        "Polygon": 1
+      },
+      "waterway_types": {
+        "river": 14,
+        "stream": 273,
+        "dam": 3,
+        "weir": 8,
+        "ditch": 14,
+        "drain": 62,
+        "pressurised": 1,
+        "canal": 1
+      },
+      "coordinate_count": 26645,
+      "bbox": {
+        "lon_min": -77.1475937,
+        "lon_max": -76.2315269,
+        "lat_min": -12.2732247,
+        "lat_max": -11.5781841
+      },
+      "inside_contract_bbox": false
+    },
+    "sinpad_shapefiles": [
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2010\\Emergencias_2010.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 126156,
+        "bbox": {
+          "lon_min": -81.30779999999999,
+          "lon_max": -68.98114999999996,
+          "lat_min": -17.985079999999982,
+          "lat_max": -0.37543899999997166
+        },
+        "dbf_records": 4502,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2011\\Emergencias_2011.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 137608,
+        "bbox": {
+          "lon_min": -81.30779999999999,
+          "lon_max": -68.96666999999997,
+          "lat_min": -18.03782999999993,
+          "lat_max": -0.1216089999999781
+        },
+        "dbf_records": 4911,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2012\\Emergencias_2012.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 144272,
+        "bbox": {
+          "lon_min": -81.27480999999995,
+          "lon_max": -68.84871999999996,
+          "lat_min": -18.157189999999957,
+          "lat_max": -0.1216089999999781
+        },
+        "dbf_records": 5149,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2013\\Emergencias_2013.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 123300,
+        "bbox": {
+          "lon_min": -81.27480999999995,
+          "lon_max": -68.97234999999995,
+          "lat_min": -18.009869999999978,
+          "lat_max": -1.0387399999999616
+        },
+        "dbf_records": 4400,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2014\\Emergencias_2014.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 105800,
+        "bbox": {
+          "lon_min": -81.27480999999995,
+          "lon_max": -69.04783387999998,
+          "lat_min": -18.03782999999993,
+          "lat_max": -1.8366099999999506
+        },
+        "dbf_records": 3775,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2015\\Emergencias_2015.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 120976,
+        "bbox": {
+          "lon_min": -81.27480999999995,
+          "lon_max": -69.04352999999998,
+          "lat_min": -18.11710999999997,
+          "lat_max": -0.9668599999999401
+        },
+        "dbf_records": 4317,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2016\\Emergencias_2016.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 144160,
+        "bbox": {
+          "lon_min": -81.27480999999995,
+          "lon_max": -68.85470999999995,
+          "lat_min": -18.297609999999963,
+          "lat_max": -0.09739999999993643
+        },
+        "dbf_records": 5145,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2017\\Emergencias_2017.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 212340,
+        "bbox": {
+          "lon_min": -81.30779999999999,
+          "lon_max": -69.01402999999993,
+          "lat_min": -18.03782999999993,
+          "lat_max": -0.3273999999999546
+        },
+        "dbf_records": 7580,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2018\\E_2018.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 153792,
+        "bbox": {
+          "lon_min": -81.30779999999999,
+          "lon_max": -69.02778999999998,
+          "lat_min": -18.037829999999985,
+          "lat_max": -2.3876900000000205
+        },
+        "dbf_records": 5489,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2019\\Emergencias_2019.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 308800,
+        "bbox": {
+          "lon_min": -81.27589999999998,
+          "lon_max": -68.99819999999994,
+          "lat_min": -18.20042568899993,
+          "lat_max": -2.449649999999963
+        },
+        "dbf_records": 11025,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2020\\Emergencias_2020.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 349344,
+        "bbox": {
+          "lon_min": -81.30519999999996,
+          "lon_max": -68.85199999999998,
+          "lat_min": -18.20042568899993,
+          "lat_max": -0.37837799999994104
+        },
+        "dbf_records": 12473,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2021\\Emergencias_2021.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 313000,
+        "bbox": {
+          "lon_min": -81.30519999999996,
+          "lon_max": -69.04079999999993,
+          "lat_min": -18.03782999999993,
+          "lat_max": -0.37543899999997166
+        },
+        "dbf_records": 11175,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2022\\Emergencias_2022.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 324172,
+        "bbox": {
+          "lon_min": -81.30520000000001,
+          "lon_max": -68.85199999999998,
+          "lat_min": -18.037829999999985,
+          "lat_max": -1.7963649999999802
+        },
+        "dbf_records": 11574,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      },
+      {
+        "path": "Codigo\\DATA_LUCERO\\sinpad_2010_2023\\2023\\E_2023.shp",
+        "exists": true,
+        "ok": true,
+        "file_code": 9994,
+        "version": 1000,
+        "shape_type": 1,
+        "file_length_bytes": 63828,
+        "bbox": {
+          "lon_min": -81.27190000000002,
+          "lon_max": -69.10300000000001,
+          "lat_min": -18.037829999999985,
+          "lat_max": -0.9663800000000151
+        },
+        "dbf_records": 2276,
+        "has_dbf": true,
+        "has_shx": true,
+        "has_prj": true,
+        "prj_head": "GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Deg"
+      }
+    ],
+    "sinpad_summary": {
+      "files": 14,
+      "ok_files": 14,
+      "dbf_records_total": 93791,
+      "years": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "shape_types": {
+        "1": 14
+      }
+    },
+    "indeci_xlsx": {
+      "path": "Codigo\\DATA_LUCERO\\BD-EMER-Y-DA\u00d1OS-INTEGRADA-2003-2020-validada.xlsx",
+      "exists": true,
+      "ok": true,
+      "sheet_count": 1,
+      "sheets": [
+        {
+          "internal_name": "xl/worksheets/sheet1.xml",
+          "dimension": "A1:AW96531",
+          "rows": 96531
+        }
+      ]
+    }
+  },
+  "decisions": [
+    {
+      "area": "execution",
+      "status": "databricks_required",
+      "decision": "The 11 official notebooks must be executed in Databricks because they require spark, dbutils, Unity Catalog Volumes, and notebook scoped libraries.",
+      "evidence_count": 11
+    },
+    {
+      "area": "ml_validation",
+      "status": "requires_fix_before_final_metrics",
+      "decision": "Do not present metrics as final until leakage features derived from historical target counts are excluded from model training.",
+      "evidence": [
+        "Codigo\\03_Gold\\NB07_gold_feature_engineering.ipynb",
+        "Codigo\\04_Modelos\\NB09_model_xgboost_susceptibility.ipynb",
+        "Codigo\\04_Modelos\\NB11_model_evaluation_comparison.ipynb"
+      ]
+    },
+    {
+      "area": "spark_performance",
+      "status": "optimize",
+      "decision": "Spatial joins should use Sedona spatial partitioning or H3/S2 candidate pruning before distance calculations.",
+      "evidence": [
+        "Codigo\\03_Gold\\NB07_gold_feature_engineering.ipynb"
+      ]
+    },
+    {
+      "area": "raw_data",
+      "status": "usable_for_pipeline",
+      "decision": "Local raw DEM, waterways, and SINPAD files are structurally present. Semantic cleaning still has to be confirmed in Delta after Databricks execution.",
+      "evidence": {
+        "dem_files": 2,
+        "waterway_features": 376,
+        "sinpad_records_total": 93791
+      }
+    }
+  ]
+}

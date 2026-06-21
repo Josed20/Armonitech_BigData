@@ -1,0 +1,4 @@
+{
+  "xgboost_susceptibility_threshold": 0.35,
+  "bilstm_early_warning_threshold": 0.4
+}

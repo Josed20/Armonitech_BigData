@@ -1,0 +1,5 @@
+Métrica,Valor,Conjunto,Estado
+F2-Score,0.4227,Test,Corregido sin Leakage
+Recall,0.8085,Test,Corregido sin Leakage
+Precision,0.1457,Test,Corregido sin Leakage
+AUC-ROC,0.7658,Test,Corregido sin Leakage
