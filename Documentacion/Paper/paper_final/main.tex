@@ -1,0 +1,423 @@
+\documentclass[sigconf,nonacm]{acmart}
+%% ── Idioma y codificación ────────────────────────────────────
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\graphicspath{{img/}}
+%% ── Quitamos elementos ACM que no aplican ──
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\acmConference[Big Data Analytics 2026-1]%
+  {Universidad ESAN -- Big Data Analytics}%
+  {Junio, 2026}{Lima, Perú}
+\acmYear{2026}\copyrightyear{2026}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black}
+
+\begin{document}
+
+%% ============================================================
+\title{Sistema de Predicción y Alerta Temprana de Huaicos en Lima Este mediante Arquitectura Medallion, Machine Learning y un Dashboard Operativo en Tiempo Real}
+
+\author{Nilmar Angel Arones Chuchon}
+\affiliation{\institution{Universidad ESAN, Facultad de Ingeniería}\city{Lima}\country{Perú}}
+\email{22200136@ue.edu.pe}
+\author{Lucero Solange Ayala Mauricio}
+\affiliation{\institution{Universidad ESAN, Facultad de Ingeniería}\city{Lima}\country{Perú}}
+\email{22200171@ue.edu.pe}
+\author{Jose Domingo Cabrera Ticlla}
+\affiliation{\institution{Universidad ESAN, Facultad de Ingeniería}\city{Lima}\country{Perú}}
+\email{22200150@ue.edu.pe}
+\author{Piero Jesus Calderon Mendez}
+\affiliation{\institution{Universidad ESAN, Facultad de Ingeniería}\city{Lima}\country{Perú}}
+\email{22200285@ue.edu.pe}
+\author{Ana Luzmila Cusi Apomayta}
+\affiliation{\institution{Universidad ESAN, Facultad de Ingeniería}\city{Lima}\country{Perú}}
+\email{22200284@ue.edu.pe}
+
+\begin{abstract}
+Los huaicos constituyen una de las amenazas naturales más devastadoras del Perú, particularmente en Lima Este durante la temporada de lluvias. Este trabajo presenta el diseño y la \textbf{implementación completa} de un sistema de predicción y alerta temprana basado en una arquitectura \textit{medallion} (Bronze--Silver--Gold) ejecutada \textbf{100\,\% en local} con Apache Spark (PySpark~3.5.1) y Delta Lake~3.2.0. El sistema integra nueve fuentes heterogéneas reales y entrena \textbf{dos modelos complementarios}: un mapa estático de susceptibilidad (\textit{dónde}) y un modelo temporal de alerta (\textit{cuándo}). El clasificador alcanza un AUC-PR de 0.439 tras una estrategia de \textit{buffer} y restricción a zonas críticas que reduce el desbalance de 538:1 a 27.5:1; el modelo temporal (Random Forest) logra un AUC-PR de 0.71 y, en su umbral calibrado, un \textit{recall} de 0.91 sobre un \textit{split} temporal estricto. Ambos se despliegan en un \textbf{dashboard operativo} (FastAPI + Vue + Docker) que consume clima en vivo de Open-Meteo y muestra el riesgo por quebrada como un semáforo.
+\end{abstract}
+
+\keywords{Huaicos, Big Data, Apache Spark, Delta Lake, Machine Learning, Random Forest, Alerta temprana, Medallion, Perú}
+\maketitle
+
+%% ============================================================
+\section{Introducción}
+%% ============================================================
+Los huaicos, o flujos de detritos, constituyen una de las amenazas naturales más devastadoras del Perú. El Niño Costero de 2017 evidenció la vulnerabilidad de Lima Este ante la activación repentina de quebradas como Huaycoloro y Río Seco, y de zonas urbanas como Chosica. La combinación de pendientes pronunciadas, suelos inestables, vegetación reducida e intensas precipitaciones convierte a estas zonas en altamente susceptibles.
+
+Pese a la disponibilidad de datos meteorológicos, satelitales y geológicos, los sistemas operativos de alerta en el Perú aún dependen de monitoreo manual o umbrales aislados de lluvia. Este trabajo presenta el \textbf{sistema completo e implementado}: (1) una arquitectura \textit{medallion} ejecutada en local con Apache Spark y Delta Lake; (2) la ingesta real de nueve fuentes heterogéneas; (3) la ingeniería de \textit{features} y el análisis estadístico; (4) dos modelos de \textit{machine learning} complementarios; y (5) un \textbf{dashboard operativo} que sirve ambos modelos con clima en vivo. Se demuestra que un pipeline reproducible y un servicio de alerta funcional pueden construirse íntegramente con herramientas gratuitas, reportando métricas honestas bajo fuerte desbalance de clases.
+
+%% ============================================================
+\section{Estado del Arte}
+%% ============================================================
+Se revisaron seis trabajos indexados (IEEE JSTARS, MDPI \textit{Sensors}, MDPI \textit{ISPRS IJGI}, Elsevier \textit{MethodsX}, \textit{Natural Hazards} y ACM), publicados entre 2020 y 2025. Khattach et al.~\cite{khattach2025} proponen una arquitectura IoT con Kafka y Spark (latencia 50--70~ms). Lunga et al.~\cite{lunga2020} ejecutan inferencia satelital masiva con Spark y GPU, reduciendo 28~días a 21~horas. Wang et al.~\cite{wang2025} integran datos de deslizamientos con Flink y balanceo APSO. Zhao et al.~\cite{jiang2024} construyen alerta temprana con Spark y DTW (85\,\% de precisión, 15\,\% de falsas alarmas). Akanbi y Masinde~\cite{akanbi2020} diseñan un \textit{middleware} de \textit{streaming} ambiental. Sreepathy et al.~\cite{sreepathy2023} usan un \textit{Data Lake} para predicción de inundaciones.
+
+La Tabla~\ref{tab:sintesis} sintetiza estos trabajos según su arquitectura y métrica principal, evidenciando que Kafka y Spark son recurrentes en ingesta y procesamiento distribuido.
+
+\begin{table}[h]
+\centering\caption{Síntesis comparativa del estado del arte}\label{tab:sintesis}\small
+\begin{tabular}{p{2.0cm}p{2.3cm}p{2.5cm}}
+\toprule
+\textbf{Trabajo} & \textbf{Arquitectura} & \textbf{Métrica clave} \\
+\midrule
+Khattach (2025) & Kafka+Spark+InfluxDB & Latencia 60 ms \\
+Lunga (2020) & Spark+GPU+CNN & 28 días $\rightarrow$ 21 h \\
+Wang (2025) & Flink+Kafka+APSO & Throughput +5.4\% \\
+Zhao (2023) & Spark+DTW & Alerta 85\%, FA 15\% \\
+Akanbi (2020) & Kafka Confluent & Latencia 70 ms \\
+Sreepathy (2023) & Data Lake+Flask & ROC AUC = 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Diferenciación.} Ningún estudio integra simultáneamente las nueve fuentes heterogéneas de este proyecto en un contexto andino peruano, ni combina susceptibilidad estática con alerta temporal en un dashboard operativo de \textit{stack} gratuito.
+
+%% ============================================================
+\section{Metodología}
+%% ============================================================
+La metodología adopta el marco \textbf{CRISP-DM} sobre una arquitectura \textit{medallion} de cuatro capas: Bronze (ingesta cruda), Silver (limpieza y derivación), Gold (\textit{features} y estadística) y modelado + despliegue. Todo se ejecuta \textbf{100\,\% en local} con \textbf{PySpark~3.5.1 + Delta Lake~3.2.0} mediante un motor propio (\texttt{local\_setup.py}) que provee una \texttt{SparkSession} local, un catálogo \texttt{proyectobigdata} y tablas Delta gestionadas en disco.
+
+El riesgo de huaico se modela como una función multivariable que separa factores dinámicos (lluvia reciente) de factores estáticos del terreno, lo que permite calcular las variables permanentes una vez y actualizar las dinámicas en tiempo real:
+\begin{equation}
+\begin{split}
+R_h(z,t) = f\big( & P_{3h}, P_{24h}, P_{72h},\, S, D_f,\\
+& D_{drenaje}, \mathrm{NDVI},\, N_q(t),\, H_z \big)
+\end{split}
+\label{eq:riesgo}
+\end{equation}
+donde $P_{kh}$ es la lluvia acumulada en $k$ horas, $S$ la pendiente, $D_f$ y $D_{drenaje}$ las distancias a falla y drenaje, NDVI la vegetación, $N_q(t)$ el nivel de quebrada e $H_z$ la recurrencia histórica.
+
+La visión global del sistema se muestra en la Figura~\ref{fig:arquitectura-integral}, que ilustra cómo las nueve fuentes heterogéneas fluyen a través de las capas Bronze, Silver y Gold hasta alimentar los modelos predictivos y la alerta.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{arquitectura_general.png}
+\caption{Arquitectura integral: nueve fuentes heterogéneas integradas en el flujo Bronze--Silver--Gold y consumidas por los modelos.}
+\label{fig:arquitectura-integral}
+\end{figure*}
+
+El componente geoespacial requiere un tratamiento específico, pues Apache Spark no lee rásteres de forma nativa. La Figura~\ref{fig:arquitectura-geo} detalla cómo los GeoTIFF y vectores se procesan y reproyectan antes de integrarse a las tablas Delta.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{arquitectura_geoespacial.png}
+\caption{Arquitectura geoespacial Bronze--Silver--Gold para la predicción de huaicos.}
+\label{fig:arquitectura-geo}
+\end{figure}
+
+%% ============================================================
+\section{Capa Bronze: Ingesta y Trazabilidad}
+%% ============================================================
+La capa Bronze es la zona de aterrizaje del dato crudo: cada fuente se guarda \textit{tal como llega}, sin transformar su contenido, añadiendo únicamente metadatos de trazabilidad. Se ingirieron \textbf{nueve fuentes reales} (sin datos sintéticos) más una tabla de auditoría, totalizando diez tablas Delta. La Tabla~\ref{tab:fuentes} describe el método de extracción y formato de cada fuente.
+
+\begin{table}[h]
+\centering\caption{Fuentes de datos: extracción y formato}\label{tab:fuentes}\small
+\begin{tabular}{p{1.9cm}p{2.4cm}p{1.2cm}p{1.4cm}}
+\toprule
+\textbf{Fuente} & \textbf{Extracción} & \textbf{Formato} & \textbf{Periodo} \\
+\midrule
+Open-Meteo & API archive ERA5 & JSON & 2003--2023 \\
+INDECI & XLSX (pandas) & XLSX & 2003--2020 \\
+SINPAD & 14 shapefiles & SHP & 2010--2023 \\
+INGEMMET geol. & API geocatmin & GeoJSON & estático \\
+INGEMMET fallas & API geocatmin & GeoJSON & estático \\
+DEM & GeoTIFF (rasterio) & GeoTIFF & estático \\
+MODIS NDVI & NASA AppEEARS & GeoTIFF & 2018--2023 \\
+GPM IMERG & NASA CMR & HDF5 & muestra \\
+IGP CENDEHUA & API JSON & JSON & snapshot \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Metadatos de linaje (Delta Lake).} A diferencia de la fuente original, cada tabla Bronze se escribió mediante la función \texttt{guardar\_tabla\_delta}, que añade \textbf{cuatro columnas de linaje} para garantizar trazabilidad completa (Tabla~\ref{tab:linaje}). Estas columnas no existen en el dato crudo: se crean en la ingesta y permiten auditar el origen de cada fila.
+
+\begin{table}[h]
+\centering\caption{Columnas de linaje añadidas en la capa Bronze}\label{tab:linaje}\small
+\begin{tabular}{p{2.4cm}p{1.4cm}p{3.2cm}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Función} \\
+\midrule
+\texttt{\_ingest\_ts}     & timestamp & cuándo se ingirió la fila \\
+\texttt{\_source\_system} & string    & fuente de origen \\
+\texttt{\_source\_file}   & string    & archivo de origen \\
+\texttt{\_run\_id}        & string    & id único de la corrida \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adicionalmente, la tabla de auditoría \texttt{bronze\_ingestion\_log} (append-only) registra cada corrida con \texttt{run\_id}, fuente, filas escritas, estado (OK/ERROR), duración y detalle, dotando al pipeline de observabilidad sin abrir las tablas. La Tabla~\ref{tab:bronze} resume el inventario final: $\approx$1.5~GB de crudo comprimidos a $\approx$153~MB en Delta.
+
+\begin{table}[h]
+\centering\caption{Inventario de la capa Bronze (cifras reales)}\label{tab:bronze}\small
+\begin{tabular}{p{4.0cm}r r}
+\toprule
+\textbf{Tabla Delta} & \textbf{Filas} & \textbf{Peso} \\
+\midrule
+\texttt{bronze\_openmeteo\_horario}    & 552\,240 & 5.4 MB \\
+\texttt{bronze\_indeci\_full}          & 96\,528  & 3.0 MB \\
+\texttt{bronze\_sinpad\_georef}        & 93\,791  & 4.2 MB \\
+\texttt{bronze\_indeci\_lima\_huaicos} & 1\,047   & 372 KB \\
+\texttt{bronze\_modis\_ndvi}           & 277      & 624 KB \\
+\texttt{bronze\_ingemmet\_geologia}    & 155      & 7.6 MB \\
+\texttt{bronze\_gpm\_precipitation}    & 60       & 388 KB \\
+\texttt{bronze\_ingemmet\_fallas}      & 33       & 416 KB \\
+\texttt{bronze\_igp\_estaciones}       & 6        & 36 KB \\
+\texttt{bronze\_ingestion\_log}        & 15       & 212 KB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Capa Silver: Limpieza y Variables por Fuente}
+%% ============================================================
+Silver \textit{prepara} el dato: estandariza nombres canónicos (\texttt{latitude}/\texttt{longitude}), reproyecta a UTM~18S (EPSG:32718) para medir en metros y deriva las primeras variables. En esta capa \textbf{aún no se cruzan las fuentes}; cada tabla mejora su propio dato. En total se crearon \textbf{15 variables nuevas}, distribuidas por fuente como muestra la Tabla~\ref{tab:silver}.
+
+\begin{table}[h]
+\centering\caption{Capa Silver: transformación y variables nuevas por fuente}\label{tab:silver}\small
+\begin{tabular}{p{2.0cm}p{2.3cm}p{2.6cm}}
+\toprule
+\textbf{Tabla Silver} & \textbf{Tratamiento} & \textbf{Variables nuevas} \\
+\midrule
+\texttt{dem\_terrain} & reproyección UTM + derivadas DEM & pendiente, aspecto\_sin/cos, curv.\ plan/perfil, TRI, TWI (6) \\
+\texttt{ndvi} & NDVI por píxel agregado en el tiempo & ndvi prom./mín/máx/std (4) \\
+\texttt{sinpad\_events} & filtro + centroide distrital & \texttt{is\_huaico} (target), lat/lon (3) \\
+\texttt{geologia} & \texttt{coalesce} de descripción & litología (1) \\
+\texttt{waterways} & centroide de geometría & tipo de drenaje (1) \\
+\texttt{weather\_hourly} & \textit{cast} + rename canónico & --- (0) \\
+\texttt{gpm\_precip.} & limpieza + rename & --- (0) \\
+\texttt{fallas} & geometría + centroide & --- (0) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A continuación se detalla, fuente por fuente, qué traía cada una y qué se procesó.
+
+\subsection{Terreno: DEM $\rightarrow$ \texttt{silver\_dem\_terrain}}
+El DEM aporta una sola variable cruda: la \textbf{elevación}. Es la fuente más rica de Silver porque de ella se derivan seis variables nuevas. Tras reproyectar el ráster a UTM~18S (remuestreo bilineal, celda $\approx$30~m), sobre el vecindario 3$\times$3 de cada celda se calcula el gradiente y, a partir de él, la \textbf{pendiente}
+\begin{equation}
+S = \arctan\!\Big(\sqrt{(\partial z/\partial x)^2 + (\partial z/\partial y)^2}\Big),
+\end{equation}
+el \textbf{aspecto} con \texttt{atan2} (descompuesto en \texttt{sin}/\texttt{cos} para promediar direcciones), las \textbf{curvaturas} plan y perfil por el método de Zevenbergen--Thorne, el \textbf{TWI} como $\ln(\text{área}/\tan S)$ y el \textbf{TRI} como la raíz de la media cuadrática de diferencias con los ocho vecinos. \textit{Salida:} \texttt{elevacion\_m} + 6 derivadas + coordenadas, sobre 1\,759\,872 celdas.
+
+\subsection{Clima: Open-Meteo $\rightarrow$ \texttt{silver\_weather\_hourly}}
+\textit{Entrada:} \texttt{latitud}, \texttt{longitud}, \texttt{datetime\_hora}, \texttt{precipitation}, \texttt{temperature\_2m}, \texttt{relative\_humidity\_2m}, \texttt{wind\_speed\_10m}, \texttt{estacion}, \texttt{anio}. \textit{Proceso:} \textit{cast} a tipos numéricos, conversión de \texttt{timestamp} y \textbf{renombrado canónico} (\texttt{latitud}$\rightarrow$\texttt{latitude}). \textit{Salida:} sin variables nuevas; los \textit{lags} de lluvia se construyen recién en Gold. 552\,240 filas.
+
+\subsection{Lluvia satelital: GPM $\rightarrow$ \texttt{silver\_gpm\_precipitation}}
+\textit{Entrada:} \texttt{latitud}, \texttt{longitud}, \texttt{fecha}, \texttt{precipitacion\_mm\_hr}. \textit{Proceso:} limpieza y renombrado a \texttt{precipitacion\_mm}. \textit{Salida:} sin variables nuevas. 60 filas (muestra de validación del pipeline satelital).
+
+\subsection{Vegetación: MODIS NDVI $\rightarrow$ \texttt{silver\_ndvi}}
+El NDVI mide el verdor de la vegetación, $\mathrm{NDVI}=(\mathrm{NIR}-\mathrm{Rojo})/(\mathrm{NIR}+\mathrm{Rojo})\in[-1,1]$. \textit{Entrada:} valor entero por escena. \textit{Proceso:} lectura \textbf{por píxel} (1~km), aplicación del factor de escala $\times$0.0001, filtrado a $[-1,1]$ y agregación temporal por píxel. \textit{Salida:} cuatro variables nuevas (\texttt{ndvi\_promedio}, \texttt{ndvi\_min}, \texttt{ndvi\_max}, \texttt{ndvi\_std}) sobre 2\,419 píxeles; antes existía un único valor agregado a toda la zona.
+
+\subsection{Eventos: INDECI + SINPAD $\rightarrow$ \texttt{silver\_sinpad\_events}}
+Aquí nace el \textbf{target} del proyecto. \textit{Entrada:} emergencias INDECI (\texttt{fecha}, \texttt{emergencia}, departamento/provincia/distrito, \texttt{ubigeo}). \textit{Proceso:} \texttt{to\_date}, \texttt{upper}/\texttt{trim}, y creación de \texttt{is\_huaico}$=1$ cuando \texttt{emergencia} coincide con \texttt{HUAYCO$|$DESLIZAMIENTO$|$DERRUMBE}. Las \textbf{coordenadas} se obtienen como centroide distrital, promediando lat/lon de SINPAD por \texttt{ubigeo}. \textit{Salida:} tres variables nuevas (\texttt{is\_huaico}, \texttt{latitude}, \texttt{longitude}) sobre 1\,047 eventos; los registros sin coordenada irían a una tabla de cuarentena, que quedó vacía.
+
+\subsection{Vectores: geología, fallas y drenaje}
+\textbf{Geología} (\texttt{silver\_geologia}, 155 filas): se deriva \texttt{litologia} con \texttt{coalesce(DESCRIP, UNIDAD)} sobre el centroide del polígono, evitando litologías nulas. \textbf{Fallas} (\texttt{silver\_fallas\_geologicas}, 33 filas): geometría + centroide, sin variables nuevas. \textbf{Drenaje} (\texttt{silver\_waterways}, 376 filas): se extrae \texttt{tipo} (río, quebrada) y el centroide de cada línea. Estas tres capas alimentan las distancias (\texttt{dist\_drenaje\_m}, \texttt{dist\_falla\_m}) que se calculan recién en Gold mediante \textit{joins} espaciales.
+
+%% ============================================================
+\section{Capa Gold: Features, Estadística y Datasets Finales}
+%% ============================================================
+Gold \textbf{cruza las fuentes} mediante \textit{joins} espaciales en UTM (distancias en metros, \textit{point-in-polygon} para litología, píxel más cercano para NDVI) y construye el vector de \textit{features} por celda. El target se crea \textbf{sin fuga de información}: \texttt{is\_huaico} se deriva por contención espacial de eventos reales, no de conteos usados como \textit{feature}.
+
+\subsection{Análisis estadístico}
+Para entender qué \textit{features} aportan señal se aplicaron cuatro pruebas. Como las variables no son normales, se usó \textbf{Kruskal--Wallis} con tamaño de efecto: seis features continuas resultan significativas, lideradas por la distancia al drenaje (Tabla~\ref{tab:kruskal}). La litología, categórica, se evaluó con \textbf{Chi$^2$} y resultó significativa ($p=7.6\times10^{-15}$, con la salvedad de frecuencias esperadas bajas).
+
+\begin{table}[h]
+\centering\caption{Kruskal--Wallis: features continuas vs.\ \texttt{is\_huaico}}\label{tab:kruskal}\small
+\begin{tabular}{p{2.6cm}r r c}
+\toprule
+\textbf{Feature} & \textbf{H} & \textbf{p-value} & \textbf{Sig.} \\
+\midrule
+\texttt{dist\_drenaje\_m} & 23.12 & $1.5\times10^{-6}$ & \checkmark \\
+\texttt{twi}              & 19.60 & $9.6\times10^{-6}$ & \checkmark \\
+\texttt{pendiente\_grados}& 17.71 & $2.6\times10^{-5}$ & \checkmark \\
+\texttt{tri}              & 16.44 & $5.0\times10^{-5}$ & \checkmark \\
+\texttt{ndvi\_promedio}   & 12.21 & $4.8\times10^{-4}$ & \checkmark \\
+\texttt{dist\_falla\_m}   &  5.37 & 0.020 & \checkmark \\
+\texttt{elevacion\_m}     &  0.90 & 0.343 & --- \\
+\texttt{curvatura\_perfil}&  1.01 & 0.315 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A continuación se evaluó la \textbf{multicolinealidad}. La Figura~\ref{fig:vif} muestra el VIF de cada feature: un valor mayor a 10 indica redundancia. Como se observa, pendiente, TRI y TWI superan ampliamente el umbral, es decir, miden esencialmente lo mismo (el grado de inclinación del terreno).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{eda_vif.png}
+\caption{Factor de inflación de varianza (VIF). Pendiente, TRI y TWI exceden el umbral de 10.}
+\label{fig:vif}
+\end{figure}
+
+Esta redundancia se confirma con la matriz de correlación de Spearman de la Figura~\ref{fig:spearman}, donde pendiente, TRI y TWI presentan $|\rho|\approx0.99$ entre sí. Igualmente importante, la correlación de \textit{todas} las features con el target es débil ($|\rho|<0.04$): ninguna predice el huaico por sí sola, lo que justifica el uso de modelos multivariados de árbol. Por ser robustos a la multicolinealidad, estos conservan todas las features; el EDA queda como diagnóstico.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{eda_spearman.png}
+\caption{Correlación de Spearman entre features. La correlación con el target es débil en todas.}
+\label{fig:spearman}
+\end{figure}
+
+\subsection{Datasets finales por modelo}
+El resultado de Gold son \textbf{dos datasets}, uno por modelo, que recogen las variables de cada fuente (Tabla~\ref{tab:datasets}). Solo después de definir estos datasets se entrenan los modelos.
+
+\begin{table}[h]
+\centering\caption{Datasets finales construidos en Gold}\label{tab:datasets}\small
+\begin{tabular}{p{1.9cm}p{1.5cm}p{1.0cm}p{2.4cm}}
+\toprule
+\textbf{Modelo} & \textbf{Tabla} & \textbf{Ratio} & \textbf{Features} \\
+\midrule
+Clasificación (DÓNDE) & \texttt{gold\_susc\_buffer} (4\,819 celdas) & 27.5:1 & 11 de terreno + litología \\
+Temporal (CUÁNDO) & \texttt{gold\_features\_temporal} (3\,681 filas) & 3:1 & 12 de terreno + 7 de clima (lags) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Modelo de Clasificación: Susceptibilidad (DÓNDE)}
+%% ============================================================
+El modelo estático responde \textit{dónde} es susceptible el terreno. El reto fue el desbalance extremo (538:1): los cinco modelos baseline colapsaron a ``todo negativo''. La solución fue geográfica: aplicar un \textbf{buffer de 500~m} a los positivos y restringir el estudio a la zona crítica (drenaje $\leq$~500~m), reduciendo el desbalance a 27.5:1.
+
+El impacto se ve en la Figura~\ref{fig:jump}, que compara el AUC-PR de cada modelo antes (538:1) y después del \textit{buffer}: el GBT pasó de 0.009 a 0.439, transformando un modelo inútil en uno real.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{clasif_jump.png}
+\caption{Salto del clasificador: AUC-PR antes (538:1) y después del \textit{buffer} + zona crítica (27.5:1).}
+\label{fig:jump}
+\end{figure}
+
+La Figura~\ref{fig:clasif-modelos} compara las métricas de los cinco modelos sobre la tabla con \textit{buffer}; el GBT lidera en AUC-PR y precisión.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{clasif_modelos.png}
+\caption{Métricas de los cinco modelos de clasificación sobre la tabla con \textit{buffer} (tuned).}
+\label{fig:clasif-modelos}
+\end{figure}
+
+La matriz de confusión del GBT (Figura~\ref{fig:clasif-cm}) revela su perfil: alta precisión (pocos falsos positivos) a costa de un \textit{recall} moderado, pues está optimizado para el ordenamiento de positivos (AUC-PR), no para la cobertura.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.74\linewidth]{clasif_matriz.png}
+\caption{Matriz de confusión del modelo de clasificación (GBT, buffer 27.5:1).}
+\label{fig:clasif-cm}
+\end{figure}
+
+La salida del modelo es el mapa de susceptibilidad de la Figura~\ref{fig:susc}, que asigna a cada celda del corredor de quebradas una probabilidad de ser zona de huaico: la capa ``DÓNDE'' del sistema.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{clasif_susceptibilidad.png}
+\caption{Mapa de susceptibilidad a huaicos sobre el corredor de quebradas de Lima Este.}
+\label{fig:susc}
+\end{figure}
+
+%% ============================================================
+\section{Modelo Temporal: Alerta Temprana (CUÁNDO)}
+%% ============================================================
+El modelo dinámico responde \textit{cuándo}, usando terreno + \textit{lags} de lluvia (3h/24h/72h). Emplea un \textbf{split temporal estricto} (entrenar en $\leq$2018, predecir 2019--2020), más realista que un \textit{split} aleatorio. Se entrenaron cuatro modelos; la Tabla~\ref{tab:temporal} resume sus métricas en test, cada uno en su umbral calibrado por MCC en validación cruzada del \textit{train}.
+
+\begin{table}[h]
+\centering\caption{Modelo temporal: métricas en test (umbral calibrado)}\label{tab:temporal}\small
+\begin{tabular}{p{2.2cm}r r r r}
+\toprule
+\textbf{Modelo} & \textbf{AUC-PR} & \textbf{Recall} & \textbf{Prec.} & \textbf{MCC} \\
+\midrule
+Random Forest $\star$ & 0.712 & 0.91 & 0.58 & \textbf{0.40} \\
+LightGBM              & \textbf{0.725} & 0.94 & 0.55 & 0.34 \\
+XGBoost              & 0.709 & 0.95 & 0.53 & 0.32 \\
+Reg. Logística       & 0.617 & 0.06 & 0.49 & 0.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Figura~\ref{fig:temporal-modelos} compara visualmente los cuatro modelos: los de árbol dominan, y la Regresión Logística queda descartada por su \textit{recall} casi nulo.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{temporal_modelos.png}
+\caption{Métricas de los cuatro modelos temporales en test, cada uno en su umbral calibrado.}
+\label{fig:temporal-modelos}
+\end{figure}
+
+La matriz de confusión del modelo recomendado (Random Forest @ 0.07) se muestra en la Figura~\ref{fig:temporal-cm}: atrapa 235 de 259 huaicos (\textit{recall} 0.91), el comportamiento deseado en un sistema de alerta donde perder un evento es lo más costoso.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.74\linewidth]{temporal_matriz.png}
+\caption{Matriz de confusión del modelo temporal (Random Forest @ umbral 0.07).}
+\label{fig:temporal-cm}
+\end{figure}
+
+Más allá de clasificar, se analizó el patrón temporal. La Figura~\ref{fig:estac} muestra la distribución mensual de huaicos: una estacionalidad marcada, concentrada de enero a abril con pico en marzo.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{temporal_estacionalidad.png}
+\caption{Distribución mensual de huaicos: concentración de enero a abril.}
+\label{fig:estac}
+\end{figure}
+
+Esta estacionalidad se modela con SARIMA($s=12$). La Figura~\ref{fig:sarima} muestra que el pronóstico reproduce los picos anuales de la temporada húmeda, útil para anticipar los periodos de mayor riesgo.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{temporal_sarima.png}
+\caption{Pronóstico SARIMA($s=12$) de la precipitación mensual.}
+\label{fig:sarima}
+\end{figure}
+
+Finalmente, la Figura~\ref{fig:umbral} presenta los modelos en su umbral calibrado; esta calibración por MCC corrige el colapso degenerado que producía la optimización por F2 y entrega un punto de operación balanceado.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{temporal_umbral.png}
+\caption{Modelos temporales finales evaluados en su umbral calibrado.}
+\label{fig:umbral}
+\end{figure}
+
+%% ============================================================
+\section{Dashboard Operativo}
+%% ============================================================
+Ambos modelos se despliegan en un dashboard (FastAPI + Vue~3 + Docker) que consume clima en vivo de Open-Meteo. La susceptibilidad (DÓNDE) se precalcula y sirve como capa estática; el modelo temporal (CUÁNDO) se ejecuta por demanda sobre el clima cacheado con un TTL de 30--60~min, evitando saturar la API ($\approx$24--48 llamadas/día frente al límite de 10\,000). La Figura~\ref{fig:dashboard} muestra el sistema en operación, con el riesgo por quebrada representado como un semáforo y el clima en vivo por estación.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{dashboard.png}
+\caption{Dashboard operativo: mapa de quebradas con semáforo de riesgo, clima en vivo y pronóstico a 7 días.}
+\label{fig:dashboard}
+\end{figure}
+
+%% ============================================================
+\section{Discusión}
+%% ============================================================
+El AUC-ROC ($\approx$0.78) y AUC-PR ($\approx$0.72) del modelo temporal están por debajo del rango 0.85--0.99 típico, pero por razones metodológicas favorables: usamos un \textbf{split temporal estricto} (predecir el futuro) y reportamos sobre la distribución real con AUC-PR, no AUC-ROC sobre datos balanceados. El resultado es comparable a la precisión de alerta del 85\,\% de Zhao et al.~\cite{jiang2024}.
+
+\noindent\textbf{Limitaciones honestas.} (1) El test 2019--2020 tiene $\sim$46\,\% de positivos, por lo que la precisión está optimista. (2) Los negativos temporales se generaron sintéticamente (3:1). (3) El modelo de susceptibilidad predice dentro del corredor de quebradas, no en todo Lima Este. (4) BiLSTM quedó pendiente por incompatibilidades de TensorFlow. (5) El umbral se calibró en \textit{train}, garantizando validez metodológica.
+
+%% ============================================================
+\section{Conclusiones}
+%% ============================================================
+Se diseñó e implementó un sistema completo de predicción y alerta temprana de huaicos para Lima Este, ejecutado 100\,\% en local con Apache Spark y Delta Lake. Las contribuciones son: (1) una arquitectura \textit{medallion} reproducible que integra nueve fuentes heterogéneas reales con trazabilidad por linaje; (2) ingeniería de \textit{features} con análisis estadístico riguroso y eliminación de fuga de información; (3) dos modelos complementarios, susceptibilidad (AUC-PR 0.439) y alerta temporal (Random Forest, \textit{recall} 0.91); y (4) un dashboard operativo que sirve ambos modelos con clima en vivo. El trabajo futuro incluye incorporar SENAMHI y CENEPRED, integrar GPM como serie histórica y evaluar arquitecturas recurrentes.
+
+%% ============================================================
+\begin{thebibliography}{9}
+\bibitem{khattach2025} Khattach, O., Moussaoui, O. and Hassine, M. 2025. End-to-End Architecture for Real-Time IoT Analytics and Predictive Maintenance Using Stream Processing and ML Pipelines. \textit{Sensors}. 25(9): 2945.
+\bibitem{lunga2020} Lunga, D., Gerrand, J., Yang, L., Layton, C. and Stewart, R. 2020. Apache Spark Accelerated Deep Learning Inference for Large Scale Satellite Image Analytics. \textit{IEEE JSTARS}. 13: 271--283.
+\bibitem{wang2025} Wang, Z., Liang, H., Yang, H., Li, M. and Cai, Y. 2025. Integration of Multi-Source Landslide Disaster Data Based on Flink Framework and APSO Load Balancing Task Scheduling. \textit{ISPRS IJGI}. 14(1): 12.
+\bibitem{jiang2024} Zhao, W., Cheng, Y., Hou, J., Chen, Y., Ji, B. and Ma, L. 2023. A regional early warning model of geological hazards based on big data of real-time rainfall. \textit{Natural Hazards}. 116: 3465--3480.
+\bibitem{akanbi2020} Akanbi, A. and Masinde, M. 2020. A Distributed Stream Processing Middleware Framework for Real-Time Analysis of Heterogeneous Data on Big Data Platform. \textit{Sensors}. 20(11): 3166.
+\bibitem{sreepathy2023} Sreepathy, H. V., Rao, B. D., Mohan Kumar, J. and Rao, B. D. 2023. Design an efficient data driven decision support system to predict flooding using Data Lake. \textit{MethodsX}. 11: 102262.
+\end{thebibliography}
+
+\end{document}

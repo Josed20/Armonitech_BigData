@@ -1,0 +1,5 @@
+Agrega aquí estas 3 imágenes con EXACTAMENTE estos nombres (las tienes tú):
+  arquitectura_general.png      <- tu diagrama "Arquitectura integral de datos"
+  arquitectura_geoespacial.png  <- tu diagrama "Arquitectura geoespacial Bronze-Silver-Gold"
+  dashboard.png                 <- captura del dashboard (la del mapa con luces)
+Sin estas 3, el LaTeX compila igual pero esas figuras saldrán como cajas vacías.
