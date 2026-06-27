@@ -1,0 +1,6 @@
+modelo,TP,FP,TN,FN,accuracy,balanced_accuracy,precision,recall,specificity,f1,f2,mcc,auc_roc,auc_pr,colapso_recall0,best_params,cv_areaUnderPR
+LogisticRegression,0,0,3605,7,0.9981,0.5,0.0,0.0,1.0,0.0,0.0,0.0,0.9091,0.0227,True,"{'regParam': 0.0, 'elasticNetParam': 0.5, 'maxIter': 100}",0.0118
+GBTClassifier,0,0,3605,7,0.9981,0.5,0.0,0.0,1.0,0.0,0.0,0.0,0.8634,0.0086,True,"{'maxDepth': 3, 'maxIter': 20, 'stepSize': 0.05}",0.0116
+DecisionTree,1,7,3598,6,0.9964,0.5705,0.125,0.1429,0.9981,0.1333,0.1389,0.1318,0.3931,0.002,False,"{'maxDepth': 10, 'maxBins': 16, 'minInstancesPerNode': 1}",0.0203
+RandomForest,0,0,3605,7,0.9981,0.5,0.0,0.0,1.0,0.0,0.0,0.0,0.8696,0.0199,True,"{'numTrees': 100, 'maxDepth': 5, 'subsamplingRate': 0.85}",0.0222
+MLP,0,3,3602,7,0.9972,0.4996,0.0,0.0,0.9992,0.0,0.0,-0.0013,0.9289,0.0306,True,"{'maxIter': 50, 'stepSize': 0.1, 'layers': [33, 16, 8, 2]}",0.0185

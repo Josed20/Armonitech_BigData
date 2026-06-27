@@ -1,0 +1,6 @@
+modelo,sinbal_base_recall,sinbal_tuned_recall,undersampling_recall,sinbal_base_f1,sinbal_tuned_f1,undersampling_f1,sinbal_base_f2,sinbal_tuned_f2,undersampling_f2,sinbal_base_mcc,sinbal_tuned_mcc,undersampling_mcc,sinbal_base_auc_pr,sinbal_tuned_auc_pr,undersampling_auc_pr,sinbal_base_auc_roc,sinbal_tuned_auc_roc,undersampling_auc_roc
+LogisticRegression,0.0,0.0,0.7143,0.0,0.0,0.0081,0.0,0.0,0.02,0.0,0.0,0.0349,0.0227,0.0227,0.0096,0.9092,0.9091,0.7501
+DecisionTree,0.0,0.1429,1.0,0.0,0.1333,0.0097,0.0,0.1389,0.0239,-0.001,0.1318,0.0542,0.0055,0.002,0.0075,0.6324,0.3931,0.8621
+RandomForest,0.0,0.0,0.8571,0.0,0.0,0.0091,0.0,0.0,0.0225,0.0,0.0,0.0454,0.0257,0.0199,0.0073,0.9197,0.8696,0.8381
+GBTClassifier,0.0,0.0,1.0,0.0,0.0,0.0104,0.0,0.0,0.0256,-0.001,0.0,0.0574,0.0161,0.0086,0.0072,0.9216,0.8634,0.8797
+MLP,0.0,0.0,1.0,0.0,0.0,0.012,0.0,0.0,0.0294,-0.0015,-0.0013,0.064,0.0266,0.0306,0.0052,0.9207,0.9289,0.8244

@@ -1,0 +1,5 @@
+modelo,umbral_usado,recall,precision,f1,f2,mcc,auc_pr,auc_roc,TP,FP,TN,FN,recomendado,nota
+LogReg,0.48,0.0618,0.4848,0.1096,0.0748,0.0136,0.6171,0.7294,16,17,290,243,,AUC-PR/AUC-ROC no dependen del umbral; recall/precision/f1/f2/mcc en el umbral calibrado en train (CV)
+RandomForest,0.07,0.9073,0.5846,0.711,0.8171,0.399,0.7116,0.7771,235,167,140,24,★ (mayor MCC),AUC-PR/AUC-ROC no dependen del umbral; recall/precision/f1/f2/mcc en el umbral calibrado en train (CV)
+XGBoost,0.04,0.9498,0.5325,0.6824,0.8211,0.3167,0.709,0.7736,246,216,91,13,,AUC-PR/AUC-ROC no dependen del umbral; recall/precision/f1/f2/mcc en el umbral calibrado en train (CV)
+LightGBM,0.06,0.9382,0.5473,0.6913,0.8209,0.3435,0.7248,0.7801,243,201,106,16,,AUC-PR/AUC-ROC no dependen del umbral; recall/precision/f1/f2/mcc en el umbral calibrado en train (CV)

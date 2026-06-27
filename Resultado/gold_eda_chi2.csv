@@ -1,0 +1,2 @@
+variable,chi2,p_value,dof,celdas_esperadas_lt5,total_celdas,nota
+litologia,114.3649,7.635196759957723e-15,21,22,44,cuidado: muchas esperadas <5

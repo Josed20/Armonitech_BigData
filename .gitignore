@@ -1,0 +1,71 @@
+# =============================================================================
+# .gitignore — Proyecto Huaicos (Big Data, ESAN) — entorno LOCAL
+# No versionar: datos crudos, tablas Delta generadas, binarios del entorno.
+# =============================================================================
+
+# --- DATOS CRUDOS DE ENTRADA (pesados: DEM, shapefiles, HDF5, GeoTIFF, XLSX) ---
+data_bronze_upload/
+
+# --- TABLAS DELTA GENERADAS (bronze_/silver_/gold_*) — se reconstruyen ---
+spark_warehouse/
+spark-warehouse/
+
+# --- METASTORE LOCAL (Derby) ---
+metastore_db/
+derby.log
+
+# --- ENTORNO LOCAL PESADO ---
+.venv/
+venv/
+env/
+# Binarios JDK/winutils (zips y carpetas extraídas)
+*.zip
+jdk-*/
+hadoop-*/
+winutils*/
+
+# --- CACHE DE DESCARGAS (requests_cache de Open-Meteo, etc.) ---
+.cache/
+*.sqlite
+
+# --- PYTHON / JUPYTER ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+
+# --- SPARK / HADOOP (checksums y logs) ---
+*.crc
+*.log
+spark-events/
+
+# --- TEMPORALES ---
+*.tmp
+*.bak
+scratchpad/
+
+# --- RESPALDOS LOCALES (no son código) ---
+_backup_pre_fix/
+
+# --- DATA CRUDA POR PERSONA (des-trackeada del git; sigue en disco) ---
+Codigo/DATA-ANA/
+Codigo/DATA-JOSE/
+Codigo/DATA_LUCERO/
+Codigo/DATA_NILMAR/
+Codigo/DATA-PIERO/
+
+# --- RASTER / SATELITE PESADO (por extension, esten donde esten) ---
+*.tif
+*.HDF5
+*.hdf5
+
+# --- SISTEMA ---
+.DS_Store
+Thumbs.db
+
+# --- MODELOS ---
+# Los .joblib/.geojson/.csv/.md de modelos_dashboard\ y Documentacion\ SI se suben (son chicos).
+# Si algun modelo supera 100MB, usar git-lfs.
+
+# --- CONFIG LOCAL DE CLAUDE CODE (no compartir; puede contener patrones/credenciales locales) ---
+.claude/

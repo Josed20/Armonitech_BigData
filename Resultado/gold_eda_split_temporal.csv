@@ -1,0 +1,4 @@
+particion,n,positivos
+train_2003_2016,2361,208
+val_2017_2019,1042,617
+test_2020,278,96

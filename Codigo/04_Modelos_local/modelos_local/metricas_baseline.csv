@@ -1,0 +1,6 @@
+modelo,TP,FP,TN,FN,accuracy,balanced_accuracy,precision,recall,specificity,f1,f2,mcc,auc_roc,auc_pr,colapso_recall0
+LogisticRegression,0,0,3605,7,0.9981,0.5,0.0,0.0,1.0,0.0,0.0,0.0,0.9092,0.0227,True
+GBTClassifier,0,2,3603,7,0.9975,0.4997,0.0,0.0,0.9994,0.0,0.0,-0.001,0.9216,0.0161,True
+DecisionTree,0,2,3603,7,0.9975,0.4997,0.0,0.0,0.9994,0.0,0.0,-0.001,0.6324,0.0055,True
+RandomForest,0,0,3605,7,0.9981,0.5,0.0,0.0,1.0,0.0,0.0,0.0,0.9197,0.0257,True
+MLP,0,4,3601,7,0.997,0.4994,0.0,0.0,0.9989,0.0,0.0,-0.0015,0.9207,0.0266,True

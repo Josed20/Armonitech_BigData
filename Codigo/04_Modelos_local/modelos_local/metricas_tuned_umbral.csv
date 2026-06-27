@@ -1,0 +1,11 @@
+modelo,umbral,TP,FP,TN,FN,accuracy,balanced_accuracy,precision,recall,specificity,f1,f2,mcc,auc_roc,auc_pr,mejores_hiperparametros
+LogisticRegression,0.5,7,1545,2060,0,0.5723,0.7857,0.0045,1.0,0.5714,0.009,0.0222,0.0508,0.8855,0.0117,"{'regParam': 0.1, 'elasticNetParam': 1.0, 'maxIter': 50}"
+LogisticRegression,0.7,4,375,3230,3,0.8953,0.7337,0.0106,0.5714,0.896,0.0207,0.0491,0.0671,0.8855,0.0117,"{'regParam': 0.1, 'elasticNetParam': 1.0, 'maxIter': 50}"
+GBTClassifier,0.5,5,1180,2425,2,0.6728,0.6935,0.0042,0.7143,0.6727,0.0084,0.0206,0.0362,0.8366,0.0088,"{'maxDepth': 2, 'maxIter': 50, 'stepSize': 0.1}"
+GBTClassifier,0.7,5,784,2821,2,0.7824,0.7484,0.0063,0.7143,0.7825,0.0126,0.0306,0.0529,0.8366,0.0088,"{'maxDepth': 2, 'maxIter': 50, 'stepSize': 0.1}"
+DecisionTree,0.5,6,1651,1954,1,0.5426,0.6996,0.0036,0.8571,0.542,0.0072,0.0178,0.0352,0.7649,0.0078,"{'maxDepth': 3, 'minInstancesPerNode': 10, 'minInfoGain': 0.0}"
+DecisionTree,0.7,4,429,3176,3,0.8804,0.7262,0.0092,0.5714,0.881,0.0182,0.0434,0.0613,0.7649,0.0078,"{'maxDepth': 3, 'minInstancesPerNode': 10, 'minInfoGain': 0.0}"
+RandomForest,0.5,7,1010,2595,0,0.7204,0.8599,0.0069,1.0,0.7198,0.0137,0.0335,0.0704,0.9235,0.0134,"{'numTrees': 200, 'maxDepth': 5, 'featureSubsetStrategy': 'sqrt'}"
+RandomForest,0.7,4,345,3260,3,0.9037,0.7379,0.0115,0.5714,0.9043,0.0225,0.0531,0.0708,0.9235,0.0134,"{'numTrees': 200, 'maxDepth': 5, 'featureSubsetStrategy': 'sqrt'}"
+MLP,0.5,6,1011,2594,1,0.7198,0.7883,0.0059,0.8571,0.7196,0.0117,0.0287,0.0564,0.877,0.008,"{'layers': [24, 16, 8, 2], 'maxIter': 50, 'stepSize': 0.01}"
+MLP,0.7,6,988,2617,1,0.7262,0.7915,0.006,0.8571,0.7259,0.012,0.0294,0.0574,0.877,0.008,"{'layers': [24, 16, 8, 2], 'maxIter': 50, 'stepSize': 0.01}"
